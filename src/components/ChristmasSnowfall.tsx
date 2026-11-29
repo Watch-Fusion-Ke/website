@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import styles from "./ChristmasSnowfall.module.css";
@@ -8,26 +8,18 @@ import styles from "./ChristmasSnowfall.module.css";
 gsap.registerPlugin(useGSAP);
 
 const flakes = [
-  { x: "4%", size: 14, duration: 15, delay: -8, drift: 18, shape: 0 },
-  { x: "12%", size: 9, duration: 19, delay: -15, drift: -13, shape: 1 },
-  { x: "21%", size: 18, duration: 17, delay: -5, drift: 22, shape: 2 },
-  { x: "31%", size: 11, duration: 22, delay: -19, drift: -18, shape: 3 },
-  { x: "40%", size: 8, duration: 16, delay: -11, drift: 14, shape: 4 },
-  { x: "49%", size: 16, duration: 20, delay: -3, drift: -21, shape: 5 },
-  { x: "58%", size: 10, duration: 18, delay: -14, drift: 17, shape: 6 },
-  { x: "68%", size: 19, duration: 23, delay: -20, drift: -15, shape: 7 },
-  { x: "77%", size: 8, duration: 16, delay: -7, drift: 19, shape: 1 },
-  { x: "86%", size: 13, duration: 21, delay: -17, drift: -20, shape: 3 },
-  { x: "95%", size: 10, duration: 18, delay: -10, drift: 13, shape: 5 },
+  { x: "8%", size: 76, duration: 28, delay: -9, sway: 42, turn: 540, image: "fern" },
+  { x: "29%", size: 52, duration: 33, delay: -23, sway: -52, turn: -420, image: "plate" },
+  { x: "56%", size: 84, duration: 25, delay: -14, sway: 61, turn: 720, image: "crystal" },
+  { x: "83%", size: 58, duration: 31, delay: -28, sway: -43, turn: -540, image: "fern" },
+  { x: "96%", size: 72, duration: 35, delay: -5, sway: 42, turn: 360, image: "plate" },
 ] as const;
 
-const Snowflake = ({ shape }: { shape: number }) => (
-  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <path d="M16 2v28M3.9 9l24.2 14M3.9 23 28.1 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    {shape % 2 === 0 && <path d="m12 7 4 4 4-4M12 25l4-4 4 4M7 13l5 1 1-5M19 23l1-5 5 1M7 19l5-1 1 5M19 9l1 5 5-1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />}
-    {shape % 3 === 0 && <circle cx="16" cy="16" r="3" fill="currentColor" />}
-  </svg>
-);
+const snowflakeImages = {
+  fern: "/images/christmas/snowflake-fern.webp",
+  crystal: "/images/christmas/snowflake-crystal.webp",
+  plate: "/images/christmas/snowflake-plate.webp",
+} as const;
 
 /** Seasonal decoration only. It floats over the page without intercepting any shopper input. */
 const ChristmasSnowfall = () => {
@@ -40,28 +32,30 @@ const ChristmasSnowfall = () => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const nodes = Array.from(root.querySelectorAll<HTMLElement>("[data-snowflake]"));
-      nodes.forEach((node) => {
-        const drift = Number(node.dataset.drift ?? 0);
-        const duration = Number(node.dataset.duration ?? 18);
-        const initial = Number(node.dataset.delay ?? 0);
-        const spin = node.dataset.shape === "0" ? 70 : -45;
-        gsap.fromTo(node,
-          { y: "-12vh", x: 0, rotation: 0, autoAlpha: 0 },
-          { y: "112vh", x: drift, rotation: spin, autoAlpha: 0.86, duration, delay: initial, repeat: -1, ease: "none" });
+
+      nodes.forEach((node, index) => {
+        const duration = Number(node.dataset.duration ?? 28);
+        const delay = Number(node.dataset.delay ?? 0);
+        const sway = Number(node.dataset.sway ?? 0);
+        const turn = Number(node.dataset.turn ?? 360);
+
+        gsap.timeline({ repeat: -1, delay, defaults: { ease: "none" } })
+          .fromTo(node,
+            { y: "-18vh", rotation: 0, autoAlpha: 0 },
+            { y: "48vh", rotation: turn * 0.46, autoAlpha: 0.94, duration: duration * 0.46 })
+          .to(node, { y: "118vh", rotation: turn, autoAlpha: 0, duration: duration * 0.54 });
 
         gsap.to(node, {
-          keyframes: [
-            { filter: "brightness(1) drop-shadow(0 0 2px var(--snow-glow))", duration: duration * 0.22 },
-            { filter: "brightness(1.25) drop-shadow(0 0 7px var(--snow-glow))", duration: duration * 0.18 },
-            { filter: "brightness(1.05) drop-shadow(0 0 3px var(--snow-glow))", duration: duration * 0.28 },
-            { filter: "brightness(1.4) drop-shadow(0 0 9px var(--snow-glow))", duration: duration * 0.16 },
-            { filter: "brightness(1) drop-shadow(0 0 2px var(--snow-glow))", duration: duration * 0.16 },
-          ],
+          x: sway,
+          duration: 3.8 + (index % 3) * 0.8,
           repeat: -1,
-          delay: initial,
+          yoyo: true,
           ease: "sine.inOut",
         });
 
+        gsap.timeline({ repeat: -1, repeatDelay: 3.2 + (index % 3) * 0.9, delay: index * 1.2 })
+          .to(node, { "--snow-flash": 0.9, "--snow-glow-size": "22px", duration: 0.28, ease: "power2.out" })
+          .to(node, { "--snow-flash": 0, "--snow-glow-size": "9px", duration: 0.9, ease: "sine.in" });
       });
     });
 
@@ -70,19 +64,22 @@ const ChristmasSnowfall = () => {
 
   return (
     <div ref={overlay} className={styles.overlay} aria-hidden="true" data-christmas-snowfall>
-      {flakes.map((flake, index) => (
+      {flakes.map((flake) => (
         <span
-          key={index}
+          key={`${flake.x}-${flake.image}`}
           className={styles.flake}
           data-snowflake
-          data-shape={flake.shape}
           data-duration={flake.duration}
           data-delay={flake.delay}
-          data-drift={flake.drift}
-          style={{ left: flake.x, width: flake.size, height: flake.size }}
-        >
-          <Snowflake shape={flake.shape} />
-        </span>
+          data-sway={flake.sway}
+          data-turn={flake.turn}
+          style={{
+            left: flake.x,
+            "--flake-size": `${flake.size}px`,
+            "--mobile-flake-size": `${Math.round(flake.size * 0.72)}px`,
+            "--flake-image": `url("${snowflakeImages[flake.image]}")`,
+          } as CSSProperties}
+        />
       ))}
     </div>
   );

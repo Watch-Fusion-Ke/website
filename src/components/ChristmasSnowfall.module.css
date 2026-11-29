@@ -1,5 +1,4 @@
 .overlay {
-  --snow-glow: rgb(100 160 205 / 90%);
   position: fixed;
   z-index: 5;
   inset: 0;
@@ -8,54 +7,14 @@
   contain: strict;
 }
 
-.flake {
-  position: absolute;
-  top: 0;
+.canvas {
   display: block;
-  width: var(--flake-size);
-  height: var(--flake-size);
-  background-image: var(--flake-image);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-  --snow-flash: 0;
-  --snow-glow-size: 9px;
-  --snow-brightness: 1.12;
-  opacity: 0;
-  will-change: transform, opacity, filter;
-  filter:
-    brightness(calc(var(--snow-brightness) + var(--snow-flash)))
-    drop-shadow(0 1px 3px rgb(31 45 62 / 42%))
-    drop-shadow(0 0 var(--snow-glow-size) var(--snow-glow));
-}
-
-:global(.dark) .overlay {
-  --snow-glow: rgb(218 239 255 / 98%);
-}
-
-:global(.dark) .overlay .flake {
-  --snow-brightness: 1.42;
-  filter:
-    brightness(calc(var(--snow-brightness) + var(--snow-flash)))
-    drop-shadow(0 0 5px rgb(208 231 255 / 86%))
-    drop-shadow(0 0 var(--snow-glow-size) var(--snow-glow));
-}
-
-@media (max-width: 767px) {
-  .flake {
-    width: var(--mobile-flake-size);
-    height: var(--mobile-flake-size);
-  }
-
-  .flake:nth-child(even) {
-    display: none;
-  }
+  width: 100%;
+  height: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flake {
+  .canvas {
     display: none;
-    animation: none;
-    will-change: auto;
   }
 }

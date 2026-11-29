@@ -10,6 +10,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import BottomTabBar from "@/components/BottomTabBar";
 import { WixClientContextProvider } from "@/context/wixContext";
 import { THEME_SCRIPT } from "@/lib/theme";
+import ChristmasSnowfall from "@/components/ChristmasSnowfall";
 
 // Jost carries all text: it is the font the shop had before, and the owner asked for it back. Cormorant Garamond is the
 // display face for section titles (loaded in bold only), which gives the shop a boutique, watchmaker feel next to the text face.
@@ -115,6 +116,7 @@ export default function RootLayout({
         <WixClientContextProvider>
           <AnnouncementBar />
           <Navbar />
+          <ChristmasSnowfall />
           {children}
           <Footer />
           <WhatsAppButton />

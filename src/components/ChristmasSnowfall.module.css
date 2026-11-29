@@ -1,0 +1,48 @@
+.overlay {
+  --snow-glow: rgb(114 177 220 / 58%);
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  display: block;
+  color: rgb(132 180 213 / 72%);
+  opacity: 0;
+  will-change: transform, opacity, filter;
+  filter: drop-shadow(0 0 3px var(--snow-glow));
+}
+
+.flake svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+:global(.dark) .overlay {
+  --snow-glow: rgb(248 210 130 / 80%);
+}
+
+:global(.dark) .flake {
+  color: rgb(255 239 195 / 92%);
+}
+
+@media (max-width: 767px) {
+  .flake:nth-child(3n + 2) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake {
+    display: none;
+    animation: none;
+    will-change: auto;
+  }
+}

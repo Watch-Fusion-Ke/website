@@ -27,7 +27,18 @@ export const fallbackSlides: SlideData[] = [
     }
 ];
 
-const Slider = async () => {
+export const christmasSlide: SlideData = {
+    id: "christmas",
+    title: "Christmas gifts",
+    description: "Watches and gift packages for Christmas, with custom engraving available.",
+    categoryTag: "",
+    buttonText: "Shop Christmas gifts",
+    img: "/products/megir2.jpg",
+    url: "/shop/christmas-gift-packages",
+    bg: "from-zinc-900 via-black to-zinc-900",
+};
+
+const Slider = async ({ seasonal = false }: { seasonal?: boolean } = {}) => {
     let slides: SlideData[] = fallbackSlides;
 
     try {
@@ -75,7 +86,10 @@ const Slider = async () => {
         console.warn("Banner: using the built-in slides, as the Promotions collection could not be read:", err instanceof Error ? err.message : "unknown error");
     }
 
-    return <SliderClient slides={slides} />;
+    const orderedSlides = seasonal
+        ? [christmasSlide, ...slides.filter((slide) => slide.url !== christmasSlide.url)]
+        : slides;
+    return <SliderClient slides={orderedSlides} />;
 };
 
 export default Slider;

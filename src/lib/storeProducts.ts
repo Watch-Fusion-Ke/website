@@ -28,6 +28,9 @@ export type ProductListParams = {
   limit?: number;
   // Keep only products that are on sale (see saleInfo).
   onSale?: boolean;
+  categoryOrder?: boolean;
+  inStockOnly?: boolean;
+  excludeIds?: string[];
 };
 
 export type ProductCard = {
@@ -54,7 +57,7 @@ type Condition = Record<string, unknown>;
 export type SearchBody = {
   search: {
     filter?: { $and: Condition[] };
-    sort?: { fieldName: string; order: "ASC" | "DESC" }[];
+    sort?: { fieldName: string; order: "ASC" | "DESC"; selectItemsBy?: Record<string, string>[] }[];
     cursorPaging: { limit: number };
   };
   fields: string[];
@@ -97,10 +100,15 @@ export const buildSearchBody = (params: ProductListParams): SearchBody => {
 
   if (params.categoryId) {
     conditions.push({
-      "allCategoriesInfo.categories": {
+      [params.categoryOrder ? "directCategoriesInfo.categories" : "allCategoriesInfo.categories"]: {
         $matchItems: [{ id: { $eq: params.categoryId } }],
       },
     });
+  }
+
+  if (params.inStockOnly) {
+    conditions.push({ visible: { $eq: true } });
+    conditions.push({ "inventory.availabilityStatus": { $in: ["IN_STOCK", "PARTIALLY_OUT_OF_STOCK"] } });
   }
 
   const name = asText(params.name)?.trim();
@@ -131,6 +139,15 @@ export const buildSearchBody = (params: ProductListParams): SearchBody => {
     body.search.sort = [
       { fieldName: SORT_FIELDS[field], order: direction === "asc" ? "ASC" : "DESC" },
     ];
+  }
+
+  if (params.categoryOrder && params.categoryId) {
+    body.fields.push("DIRECT_CATEGORIES_INFO");
+    body.search.sort = [{
+      selectItemsBy: [{ "directCategoriesInfo.categories.id": params.categoryId }],
+      fieldName: "directCategoriesInfo.categories.index",
+      order: "ASC",
+    }];
   }
 
   return body;
@@ -233,7 +250,11 @@ export const listProducts = async (
     throw new Error("Wix product search returned an unexpected response");
   }
   const found: WixProduct[] = json.products;
-  const all = params.onSale ? found.filter((product) => saleInfo(product).discountPercent !== null) : found;
+  const eligible = params.onSale ? found.filter((product) => saleInfo(product).discountPercent !== null) : found;
+  const excluded = new Set(params.excludeIds);
+  const unique = eligible.filter((product) => !excluded.has(product.id));
+  // Prefer variety, but keep a full row when the collection is small.
+  const all = unique.length >= limit ? unique : eligible;
   const start = page * limit;
   return {
     items: all.slice(start, start + limit).map(toCard),

@@ -1,0 +1,22 @@
+/* Sits above the page content but under the header (z 45), WhatsApp button (35), tab bar (30) and cart (10 and 20),
+   and never takes a tap. */
+.overlay {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    display: none;
+  }
+}

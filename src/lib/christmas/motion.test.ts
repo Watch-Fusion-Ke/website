@@ -3,6 +3,7 @@ import {
   MAX_STEP,
   WELCOME_SECONDS,
   createFlake,
+  createGift,
   createWorld,
   flakeTarget,
   resizeWorld,
@@ -11,6 +12,7 @@ import {
   stepWorld,
   type World,
 } from "@/lib/christmas/motion";
+import { SANTA } from "@/lib/christmas/art";
 
 // A small seeded generator, so every run of the tests sees the same snow.
 const seeded = (seed: number) => () => {
@@ -53,6 +55,17 @@ describe("the welcome", () => {
     run(phone, 5);
     expect(phone.pendingGifts).toHaveLength(0);
     expect(phone.gifts.length).toBeGreaterThan(0);
+  });
+
+  it("always brings exactly one Santa, somewhere in the middle of the screen", () => {
+    for (const seed of [11, 12, 13]) {
+      const world = createWorld(1440, 900, seeded(seed));
+      startWelcome(world);
+      const santas = world.pendingGifts.filter((pending) => pending.art?.id === SANTA.id);
+      expect(santas).toHaveLength(1);
+      expect(santas[0].x).toBeGreaterThan(1440 * 0.2);
+      expect(santas[0].x).toBeLessThan(1440 * 0.8);
+    }
   });
 
   it("thins to the calm count once the far flakes have faded", () => {
@@ -104,6 +117,23 @@ describe("gifts", () => {
     startCalm(world);
     expect(world.nextGift - world.time).toBeGreaterThanOrEqual(20);
     expect(world.nextGift - world.time).toBeLessThanOrEqual(40);
+  });
+});
+
+describe("Santa", () => {
+  it("glides down slower than a gift box falls, rocking gently instead of tumbling", () => {
+    const world = createWorld(1440, 900, seeded(14));
+    startCalm(world);
+    const santa = createGift(world, 700, SANTA);
+    world.gifts = [santa];
+    const tilts: number[] = [];
+    for (let i = 0; i < 300; i += 1) {
+      stepWorld(world, 1 / 60);
+      tilts.push(santa.rotation);
+    }
+    expect(santa.vy).toBeLessThan(santa.fallSpeed);
+    expect(Math.max(...tilts.map(Math.abs))).toBeLessThan(0.4);
+    expect(santa.size).toBeGreaterThan(54);
   });
 });
 

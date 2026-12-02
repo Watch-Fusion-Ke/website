@@ -1,6 +1,6 @@
 // How the snow and the gifts move. Plain data and maths, no browser: the component draws what this module computes.
 // Speeds are in CSS pixels per second, times in seconds.
-import { pickArt, type GiftArt } from "./art";
+import { SANTA, pickArt, type GiftArt } from "./art";
 
 export type Rand = () => number;
 export type Mode = "welcome" | "calm";
@@ -65,7 +65,7 @@ export type World = {
   welcomeEnd: number;
   flakes: Flake[];
   gifts: Gift[];
-  pendingGifts: Array<{ at: number; x: number }>;
+  pendingGifts: Array<{ at: number; x: number; art?: GiftArt }>;
   sparkles: Sparkle[];
   gusts: Gust[];
   nextGust: number;
@@ -167,11 +167,11 @@ export const createFlake = (world: World, y?: number): Flake => {
   };
 };
 
-export const createGift = (world: World, x?: number): Gift => {
+export const createGift = (world: World, x?: number, chosen?: GiftArt): Gift => {
   const { rand } = world;
-  const art = pickArt(rand);
+  const art = chosen ?? pickArt(rand);
   const depth = between(rand, 0.72, 1);
-  const size = (world.phone ? between(rand, 40, 54) : between(rand, 54, 78)) * depth;
+  const size = (world.phone ? between(rand, 40, 54) : between(rand, 54, 78)) * depth * (art.scale ?? 1);
   return {
     art,
     size,
@@ -208,9 +208,12 @@ export const startWelcome = (world: World) => {
     const j = Math.floor(rand() * (i + 1));
     [slots[i], slots[j]] = [slots[j], slots[i]];
   }
+  // Every welcome brings one Santa, in the middle slot and after the first gifts, so he is not lost at an edge.
+  const middle = Math.floor(count / 2);
   world.pendingGifts = slots.map((slot) => ({
-    at: world.time + between(rand, 0, 4.5),
+    at: world.time + (slot === middle ? between(rand, 1, 2.5) : between(rand, 0, 4.5)),
     x: ((slot + between(rand, 0.2, 0.8)) * width) / count,
+    ...(slot === middle ? { art: SANTA } : {}),
   }));
   world.sparkles = Array.from({ length: phone ? 8 : 14 }, () => ({
     x: between(rand, 0, width),
@@ -291,6 +294,12 @@ const stepGifts = (world: World, dt: number, wind: number) => {
       gift.rotation = gift.tilt * Math.sin(gift.phase);
       gift.vx = wind * 0.5 + gift.glide * Math.cos(gift.phase);
       gift.vy = gift.fallSpeed * 0.55 * (0.45 + 0.55 * Math.abs(Math.cos(gift.phase)));
+    } else if (gift.art.motion === "glide") {
+      // Santa drifts down slowly in wide, lazy swings, tipping a little each way, so he reads as waving, not falling.
+      gift.phase += gift.phaseRate * 0.4 * dt;
+      gift.rotation = 0.3 * Math.sin(gift.phase);
+      gift.vx = wind * 0.4 + gift.glide * 0.6 * Math.cos(gift.phase);
+      gift.vy += (gift.fallSpeed * 0.6 - gift.vy) * Math.min(1, dt * 1.2);
     } else {
       // Heavier pieces speed up to their falling speed and feel only a third of the wind.
       gift.vy += (gift.fallSpeed - gift.vy) * Math.min(1, dt * 1.2);
@@ -330,7 +339,7 @@ export const stepWorld = (world: World, elapsed: number) => {
 
   world.pendingGifts = world.pendingGifts.filter((pending) => {
     if (pending.at > time) return true;
-    world.gifts.push(createGift(world, pending.x));
+    world.gifts.push(createGift(world, pending.x, pending.art));
     return false;
   });
   if (world.mode === "calm" && time >= world.nextGift) {

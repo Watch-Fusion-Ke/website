@@ -50,3 +50,11 @@ Artwork: raster images from an image generator (the earlier PRs) against shapes 
 ## Left to the builder
 
 File layout, exact numbers within the ranges above, and test coverage.
+
+## Addendum, 2 Dec 2026: Santa
+
+The owner supplied the Santa character as a ChatGPT image. Its faint background haze (pixels under 25% opacity) was removed and it was cut to a 320-pixel WebP.
+
+- Every welcome brings exactly one Santa, in the middle of the screen, 1 to 2.5 seconds in.
+- In the calm he is the rarest piece, so he stays a treat.
+- He is drawn 1.5 times the size of a gift box and glides down slowly in wide swings, tipping gently, instead of tumbling, so his face stays readable.

@@ -109,17 +109,20 @@ export const makeSnowSprites = (theme: "light" | "dark", rand: () => number = Ma
   return { dot, soft, crystals, light };
 };
 
-/** Bakes every gift picture to a 128-pixel canvas. Pieces appear as each one finishes loading. */
+/** Bakes every gift picture to a canvas (128 pixels, 256 for picture files). Pieces appear as each one finishes loading. */
 export const loadGiftSprites = (): Map<string, HTMLCanvasElement> => {
   const sprites = new Map<string, HTMLCanvasElement>();
   for (const art of GIFT_ART) {
+    const source = art.svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(art.svg)}` : art.src;
+    if (!source) continue;
+    const side = art.svg ? 128 : 256;
     const image = new Image();
     image.onload = () => {
-      const element = canvas(128);
-      element.getContext("2d")?.drawImage(image, 0, 0, 128, 128);
+      const element = canvas(side);
+      element.getContext("2d")?.drawImage(image, 0, 0, side, side);
       sprites.set(art.id, element);
     };
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(art.svg)}`;
+    image.src = source;
   }
   return sprites;
 };

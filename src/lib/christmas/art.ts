@@ -1,15 +1,23 @@
 // Artwork for the Christmas layer, drawn as SVG so it stays sharp at any size and needs no image download.
 // Each piece is baked once to a canvas in the browser (see sprites.ts). Colours follow the shop: navy #1E2235 and gold.
 
-export type GiftMotion = "tumble" | "swing" | "flutter" | "spin";
+export type GiftMotion = "tumble" | "swing" | "flutter" | "spin" | "glide";
 
 export type GiftArt = {
   id: string;
-  svg: string;
+  /** Drawn here as SVG markup... */
+  svg?: string;
+  /** ...or a picture file in `public`, for artwork too detailed to draw in code. */
+  src?: string;
   motion: GiftMotion;
   /** How often the piece is picked, relative to the others. */
   weight: number;
+  /** Size against a gift box; 1 when left out. */
+  scale?: number;
 };
+
+/** Santa, from an image the owner made in ChatGPT (Dec 2026). He glides and waves, larger than the gifts, and is the rarest piece. */
+export const SANTA: GiftArt = { id: "santa", src: "/images/christmas/santa.webp", motion: "glide", weight: 0.6, scale: 1.5 };
 
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="128" height="128">${body}</svg>`;
@@ -117,6 +125,7 @@ export const GIFT_ART: ReadonlyArray<GiftArt> = [
   { id: "holly", svg: holly, motion: "flutter", weight: 2 },
   { id: "star", svg: star, motion: "spin", weight: 1.5 },
   { id: "santa-hat", svg: santaHat, motion: "flutter", weight: 1.5 },
+  SANTA,
 ];
 
 const totalWeight = GIFT_ART.reduce((sum, art) => sum + art.weight, 0);

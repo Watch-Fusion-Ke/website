@@ -1,0 +1,36 @@
+import { loadCategoryPages } from "@/lib/categoryPages";
+import { listProducts, type FetchLike, type ProductCard } from "@/lib/storeProducts";
+
+export type HomeSection = { title: string; href: string; linkText: string; items: ProductCard[]; failed?: boolean };
+
+export async function loadHomeProducts(fetchLike: FetchLike): Promise<HomeSection[]> {
+  const sections: HomeSection[] = [];
+  const shown: string[] = [];
+  const add = async (section: Omit<HomeSection, "items">, params: Parameters<typeof listProducts>[1]) => {
+    try {
+      const page = await listProducts(fetchLike, { ...params, inStockOnly: true, excludeIds: shown });
+      if (page.items.length) {
+        sections.push({ ...section, items: page.items });
+        shown.push(...page.items.map((item) => item.id));
+      }
+    } catch {
+      console.error(`Homepage: could not load ${section.title}`);
+      sections.push({ ...section, items: [], failed: true });
+    }
+  };
+
+  const christmas = { title: "Christmas Gifts", href: "/shop/christmas-gift-packages", linkText: "Shop Christmas gifts" };
+  try {
+    const categories = await loadCategoryPages(fetchLike);
+    const category = categories.find((item) => item.slug === "christmas-gift-packages");
+    // A removed or hidden category must never turn into an unfiltered product list.
+    if (category) await add(christmas, { categoryId: category.id, categoryOrder: true, limit: 8 });
+  } catch {
+    console.error("Homepage: could not load Christmas category");
+    sections.push({ ...christmas, items: [], failed: true });
+  }
+
+  await add({ title: "New Arrivals", href: "/shop?sort=desc%20created", linkText: "Shop new arrivals" }, { sort: "desc created", limit: 8 });
+  await add({ title: "Deals", href: "/deals", linkText: "Shop all deals" }, { onSale: true, limit: 4 });
+  return sections;
+}

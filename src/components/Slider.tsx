@@ -49,7 +49,7 @@ export const corporateSlide: SlideData = {
     expiresWithChristmas: true,
     title: "Christmas Gifts\nfor Your Team",
     subtitle: "CORPORATE & BULK ORDERS",
-    description: "We offer an official invoice and an eTIMS-compliant receipt for corporate and bulk orders.",
+    description: "We offer an official invoice & an eTIMS receipt for corporate and bulk orders.",
     categoryTag: "",
     buttonText: "Order on WhatsApp",
     img: "/images/christmas/slide-corporate-desktop.webp",

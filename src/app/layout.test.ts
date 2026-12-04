@@ -7,6 +7,10 @@ describe("root layout", () => {
   const source = readFileSync("src/app/layout.tsx", "utf8");
   const bodyTag = source.match(/<body\s+className=\{`([^`]*)`\}/)?.[1] ?? "";
 
+  it("keeps the corporate Christmas popup paused across the storefront", () => {
+    expect(source).not.toContain("XmasCorporatePopup");
+  });
+
   it("draws under the notch", () => {
     expect(source).toContain('viewportFit: "cover"');
   });

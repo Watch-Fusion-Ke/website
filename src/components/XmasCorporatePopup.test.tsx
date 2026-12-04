@@ -7,9 +7,9 @@ import { XMAS_CORPORATE_WHATSAPP, XMAS_CORPORATE_SHOP } from "@/lib/promos/xmasC
 
 describe("corporate popup", () => {
   const markup = renderToStaticMarkup(<XmasCorporatePopup />);
-  const text = markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  const text = markup.replace(/&amp;/g, "&").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   it("keeps every line of the client-approved wording", () => {
-    for (const copy of ["Christmas Gifts for Your Team", "Dear Valued Clients,", "Did you know that you can request an official invoice and an eTIMS-compliant receipt for your corporate and bulk orders?", "We look forward to serving you this festive season.", "Thank you for always choosing us.", "Watch Fusion Ke"]) expect(text).toContain(copy);
+    for (const copy of ["Christmas Gifts for Your Team", "Dear Valued Clients,", "Did you know that you can request an official invoice & an eTIMS receipt for your corporate and bulk orders?", "We look forward to serving you this festive season.", "Thank you for always choosing us.", "Watch Fusion Ke"]) expect(text).toContain(copy);
     expect(markup).toMatch(/<em[^>]*>Did you know<\/em>/);
     expect(markup).toContain('<em>Thank you for always choosing us.</em>');
   });

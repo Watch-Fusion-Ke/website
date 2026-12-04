@@ -69,7 +69,7 @@ export default function XmasCorporatePopup() {
         <div className={styles.body}>
           <h2 id="xmas-corporate-heading" className="font-display text-[28px] font-bold leading-tight">{XMAS_CORPORATE_TITLE}</h2>
           <p>Dear Valued Clients,</p>
-          <p><em className="font-semibold">Did you know</em> that you can request an official invoice and an eTIMS-compliant receipt for your corporate and bulk orders?</p>
+          <p><em className="font-semibold">Did you know</em> that you can request an official invoice &amp; an eTIMS receipt for your corporate and bulk orders?</p>
           <p>We look forward to serving you this festive season.</p>
           <p><em>Thank you for always choosing us.</em><br /><span className="font-semibold">Watch Fusion Ke</span></p>
           <a href={XMAS_CORPORATE_WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={dismiss} className="block rounded-lg bg-brand-gold px-5 py-3 text-center text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">

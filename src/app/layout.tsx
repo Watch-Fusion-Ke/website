@@ -9,7 +9,6 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import BottomTabBar from "@/components/BottomTabBar";
 import ChristmasEffects from "@/components/ChristmasEffects";
-import XmasCorporatePopup from "@/components/XmasCorporatePopup";
 import { WixClientContextProvider } from "@/context/wixContext";
 import { THEME_SCRIPT } from "@/lib/theme";
 
@@ -123,7 +122,6 @@ export default function RootLayout({
           <WhatsAppButton />
           <Suspense fallback={null}>
             <BottomTabBar />
-            <XmasCorporatePopup />
           </Suspense>
         </WixClientContextProvider>
         

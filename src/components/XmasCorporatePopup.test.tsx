@@ -24,9 +24,11 @@ describe("corporate popup", () => {
     expect(markup.replace(/&amp;/g, "&").replace(/&#x27;/g, "'")).toContain(XMAS_CORPORATE_WHATSAPP);
     expect(markup).toContain(`href="${XMAS_CORPORATE_SHOP}"`);
   });
-  it("retains reduced-motion support, a cream card and the supplied image ratio", () => {
+  it("keeps the card wider and compact across desktop and mobile", () => {
     const css = readFileSync("src/components/XmasCorporatePopup.module.css", "utf8");
     expect(css).toContain("prefers-reduced-motion: reduce");expect(css).toContain("animation: none");
-    expect(css).toContain("#FAF7F0");expect(css).toContain("aspect-ratio: 3 / 2");
+    expect(css).toContain("#FAF7F0");expect(css).toContain("max-width: 540px");
+    expect(css).toContain("@media (max-width: 600px)");expect(css).toContain("width: 94vw");
+    expect(css).toContain("aspect-ratio: 2.1 / 1");
   });
 });

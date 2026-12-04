@@ -123,6 +123,13 @@ describe("Christmas carousel frames and artwork", () => {
     expect(effects).toContain("z-index: 5");
   });
 
+  it("uses the desktop space for a continuous corporate heading and the invoice note", () => {
+    const html = render([festive(0, true)]);
+    expect(html).toContain("md:max-w-none md:whitespace-normal");
+    expect(html).toContain("A long description of slide 0");
+    expect(render([slide(1)])).not.toContain("A long description of slide 1");
+  });
+
   it("art-directs both festive slides, skips their overlay and keeps only one button per slide", () => {
     const html = render([festive(0, true), festive(1)]);
     expect(html.match(/<picture>/g)).toHaveLength(2);

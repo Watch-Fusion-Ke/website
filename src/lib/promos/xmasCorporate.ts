@@ -4,12 +4,12 @@ export const XMAS_CORPORATE_END = Date.parse("2027-01-01T00:00:00+03:00");
 export const XMAS_CORPORATE_KEY = "wf-xmas-corporate-2026";
 export const XMAS_CORPORATE_FREQUENCY = 14 * 24 * 60 * 60 * 1000;
 export const XMAS_CORPORATE_TITLE = "Christmas Gifts for Your Team";
-export const XMAS_CORPORATE_MESSAGE = "Hello Watch Fusion, I'd like to place a corporate/bulk Christmas order and request an official invoice and eTIMS-compliant receipt.";
+export const XMAS_CORPORATE_MESSAGE = "Hello Watch Fusion, I'd like to place a corporate/bulk Christmas order and request an official invoice & an eTIMS receipt.";
 export const XMAS_CORPORATE_WHATSAPP = messageUrl(XMAS_CORPORATE_MESSAGE);
 // The existing Christmas category, also used by the seasonal homepage selection.
 export const XMAS_CORPORATE_SHOP = "/shop/christmas-gift-packages";
-export const XMAS_CORPORATE_DESKTOP_COPY = "Did you know you can request an official invoice and an eTIMS-compliant receipt for your corporate and bulk orders?";
-export const XMAS_CORPORATE_MOBILE_COPY = "Request an official invoice and eTIMS-compliant receipt for corporate and bulk orders.";
+export const XMAS_CORPORATE_DESKTOP_COPY = "Did you know you can request an official invoice & an eTIMS receipt for your corporate and bulk orders?";
+export const XMAS_CORPORATE_MOBILE_COPY = "Request an official invoice & an eTIMS receipt for corporate and bulk orders.";
 
 export const isXmasCorporateActive = (now = Date.now()): boolean => now < XMAS_CORPORATE_END;
 

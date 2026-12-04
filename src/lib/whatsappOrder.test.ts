@@ -60,6 +60,6 @@ describe("orderUrl", () => {
 
 
 it("encodes an exact free-text message without adding product-order wording", () => {
-  const message = "Hello Watch Fusion, corporate/bulk & eTIMS-compliant receipt.";
+  const message = "Hello Watch Fusion, corporate/bulk & eTIMS receipt.";
   expect(new URL(messageUrl(message)).searchParams.get("text")).toBe(message);
 });

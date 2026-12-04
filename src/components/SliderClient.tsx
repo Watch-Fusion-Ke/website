@@ -145,20 +145,20 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                                         {slide.title}
                                     </p>
                                 )}
-                                {slide.subtitle && (
-                                    <p className={`${slide.mobileImg ? "" : "hidden md:block"} text-base lg:text-lg font-bold text-brand-gold`}>
-                                        {slide.subtitle}
-                                    </p>
-                                )}
                                 {slide.corporate && slide.description && (
                                     <p className="hidden md:block w-[55%] max-w-xl text-base leading-relaxed text-white">{slide.description}</p>
+                                )}
+                                {slide.subtitle && (
+                                    <p className={`${slide.expiresWithChristmas || !slide.mobileImg ? "hidden md:block" : ""} ${slide.expiresWithChristmas ? "text-sm xl:text-base font-medium tracking-wide whitespace-nowrap" : "text-base lg:text-lg font-bold"} text-brand-gold`}>
+                                        {slide.subtitle}
+                                    </p>
                                 )}
                                 <div className="contents">
                                     <Link
                                         href={slide.url || "/"}
                                         tabIndex={current === index ? 0 : -1}
                                         {...(slide.corporate ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                                        className={`inline-block rounded-lg bg-brand-gold text-black font-bold py-2.5 px-6 text-sm hover:bg-brand-gold-dark active:scale-95 transition-all duration-200 ${slide.mobileImg ? "max-[399px]:px-5 max-[359px]:px-2" : ""}`}
+                                        className="inline-block rounded-lg bg-brand-gold text-black font-bold py-2.5 px-6 text-sm hover:bg-brand-gold-dark active:scale-95 transition-all duration-200"
                                     >
                                         {slide.buttonText || "SHOP NOW"}
                                     </Link>

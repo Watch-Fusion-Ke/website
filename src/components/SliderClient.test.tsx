@@ -151,4 +151,13 @@ describe("Christmas carousel frames and artwork", () => {
     expect(render([slide(1)])).not.toContain('<picture>');
     expect(render([slide(1)])).toContain("bg-gradient-to-t");
   });
+
+  it("keeps festive subtitles secondary on desktop and hides them on mobile", () => {
+    const html = render([festive(0, true), festive(1)]);
+    expect(html.match(/hidden md:block text-sm xl:text-base font-medium tracking-wide whitespace-nowrap text-brand-gold/g)).toHaveLength(2);
+    expect(html).toContain("gap-3");
+    expect(html).toContain("py-2.5 px-6 text-sm");
+    expect(html).not.toContain("max-[399px]:px-5");
+    expect(html).not.toContain("max-[359px]:px-2");
+  });
 });

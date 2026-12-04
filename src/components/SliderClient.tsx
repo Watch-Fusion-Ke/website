@@ -3,8 +3,7 @@ import Link from "next/link";
 import Image, { getImageProps } from "next/image";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { isTypingOrControl } from "@/lib/keyboard";
-import { isXmasCorporateActive, onXmasCorporateEnd, XMAS_CORPORATE_MOBILE_COPY, XMAS_CORPORATE_SHOP } from "@/lib/promos/xmasCorporate";
-import styles from "./SliderClient.module.css";
+import { isXmasCorporateActive, onXmasCorporateEnd } from "@/lib/promos/xmasCorporate";
 
 export type SlideData = {
     id: string;
@@ -17,13 +16,14 @@ export type SlideData = {
     img: string;
     bg: string;
     corporate?: boolean;
+    expiresWithChristmas?: boolean;
     mobileImg?: string;
     alt?: string;
 };
 
 const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
     const [corporateActive, setCorporateActive] = useState(true);
-    const slides = useMemo(() => initialSlides.filter((slide) => !slide.corporate || corporateActive), [initialSlides, corporateActive]);
+    const slides = useMemo(() => initialSlides.filter((slide) => !slide.expiresWithChristmas || corporateActive), [initialSlides, corporateActive]);
     const [current, setCurrent] = useState(0);
     const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
@@ -91,7 +91,7 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
     return (
         <div className="md:px-8 lg:px-16 xl:px-32 2xl:px-64">
             <div
-                className={`overflow-hidden relative md:rounded-lg ${slides[current]?.corporate ? styles.corporateViewport : "h-56 sm:h-64 md:h-72 xl:h-[22rem]"}`}
+                className="overflow-hidden relative z-[6] md:z-auto md:rounded-lg h-56 sm:h-64 md:h-72 xl:h-[22rem]"
                 onMouseEnter={() => setIsAutoPlaying(false)}
                 onMouseLeave={() => setIsAutoPlaying(true)}
                 onTouchStart={handleTouchStart}
@@ -99,14 +99,14 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                 onTouchEnd={handleTouchEnd}
             >
                 <div
-                    className="flex transition-transform ease-in-out duration-700"
+                    className="flex h-full transition-transform ease-in-out duration-700"
                     style={{ transform: `translateX(-${current * 100}%)` }}
                 >
                     {slides.map((slide, index) => (
                         <div
                             key={slide.id}
                             aria-hidden={current !== index}
-                            className={`relative bg-gradient-to-br ${slide.bg} w-full flex-shrink-0 ${slide.corporate ? styles.corporateSlide : "h-56 sm:h-64 md:h-72 xl:h-[22rem]"}`}
+                            className={`relative bg-gradient-to-br ${slide.bg} w-full flex-shrink-0 h-full`}
                             style={{ minWidth: "100%" }}
                         >
                             {slide.mobileImg ? (
@@ -119,7 +119,7 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                                     )}
                                     <picture>
                                         <source media="(min-width: 768px)" srcSet={slide.img} />
-                                        <Image src={slide.mobileImg} alt={slide.alt || slide.title} fill sizes="100vw" className="object-cover" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
+                                        <Image src={slide.mobileImg} alt={slide.alt || slide.title} fill sizes="100vw" className="object-cover object-right" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
                                     </picture>
                                 </>
                             ) : (
@@ -132,9 +132,9 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                                     priority={index === 0}
                                 />
                             )}
-                            {!slide.corporate && <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#1E2235]/90 via-[#1E2235]/45 to-transparent" />}
+                            {!slide.mobileImg && <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#1E2235]/90 via-[#1E2235]/45 to-transparent" />}
 
-                            <div className={slide.corporate ? styles.corporateContent : "absolute inset-0 flex flex-col items-start justify-end md:justify-center gap-3 px-4 pb-10 md:pb-0 md:pl-16 md:pr-20 text-left"}>
+                            <div className={`absolute inset-0 flex flex-col items-start justify-end md:justify-center gap-3 px-4 pb-10 md:pb-0 md:pl-16 md:pr-20 text-left ${slide.mobileImg ? `max-md:pr-0 ${slide.corporate ? "max-md:right-[45%]" : "max-md:right-[39%]"}` : ""}`}>
                                 {/* The page has one main heading: the first slide's. The others look the same. */}
                                 {index === 0 ? (
                                     <h1 className="max-w-xl text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-semibold text-white whitespace-pre-line leading-tight">
@@ -146,30 +146,19 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                                     </p>
                                 )}
                                 {slide.subtitle && (
-                                    <p className="hidden md:block text-base lg:text-lg font-bold text-brand-gold">
+                                    <p className={`${slide.mobileImg ? "" : "hidden md:block"} text-base lg:text-lg font-bold text-brand-gold`}>
                                         {slide.subtitle}
                                     </p>
                                 )}
-                                {slide.corporate && (
-                                    <p className={styles.corporateSubline}>
-                                        <span className="hidden md:inline">{slide.description}</span>
-                                        <span className="md:hidden">{XMAS_CORPORATE_MOBILE_COPY}</span>
-                                    </p>
-                                )}
-                                <div className={slide.corporate ? styles.corporateActions : "contents"}>
+                                <div className="contents">
                                     <Link
                                         href={slide.url || "/"}
                                         tabIndex={current === index ? 0 : -1}
                                         {...(slide.corporate ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                                        className="inline-block rounded-lg bg-brand-gold text-black font-bold py-2.5 px-6 text-sm hover:bg-brand-gold-dark active:scale-95 transition-all duration-200"
+                                        className={`inline-block rounded-lg bg-brand-gold text-black font-bold py-2.5 px-6 text-sm hover:bg-brand-gold-dark active:scale-95 transition-all duration-200 ${slide.mobileImg ? "max-[399px]:px-5" : ""}`}
                                     >
                                         {slide.buttonText || "SHOP NOW"}
                                     </Link>
-                                    {slide.corporate && (
-                                        <Link href={XMAS_CORPORATE_SHOP} tabIndex={current === index ? 0 : -1} className={styles.corporateSecondary}>
-                                            Shop Christmas gifts
-                                        </Link>
-                                    )}
                                 </div>
                             </div>
                         </div>

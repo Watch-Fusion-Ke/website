@@ -1,7 +1,7 @@
 import { wixClientServer } from "@/lib/wixClientServer";
 import SliderClient, { SlideData } from "./SliderClient";
 import { media as wixMedia } from "@wix/sdk";
-import { isXmasCorporateActive, XMAS_CORPORATE_DESKTOP_COPY, XMAS_CORPORATE_TITLE, XMAS_CORPORATE_WHATSAPP } from "@/lib/promos/xmasCorporate";
+import { isXmasCorporateActive, XMAS_CORPORATE_WHATSAPP } from "@/lib/promos/xmasCorporate";
 
 // Fallback slides used when no CMS promotions exist. Two slides, as the shop owner asked.
 export const fallbackSlides: SlideData[] = [
@@ -30,11 +30,15 @@ export const fallbackSlides: SlideData[] = [
 
 export const christmasSlide: SlideData = {
     id: "christmas",
-    title: "Christmas gifts",
+    title: "Gifts They'll Wear\nEvery Day",
+    subtitle: "SAME-DAY DELIVERY · CUSTOM ENGRAVING",
+    expiresWithChristmas: true,
     description: "Watches and gift packages for Christmas, with custom engraving available.",
     categoryTag: "",
     buttonText: "Shop Christmas gifts",
-    img: "/products/megir2.jpg",
+    img: "/images/christmas/slide-xmas-desktop.webp",
+    mobileImg: "/images/christmas/slide-xmas-mobile.webp",
+    alt: "Men's watch in an open green gift box beside a wrapped present in a living room decorated for Christmas",
     url: "/shop/christmas-gift-packages",
     bg: "from-zinc-900 via-black to-zinc-900",
 };
@@ -42,22 +46,24 @@ export const christmasSlide: SlideData = {
 export const corporateSlide: SlideData = {
     id: "xmas-corporate-2026",
     corporate: true,
-    title: XMAS_CORPORATE_TITLE,
-    description: XMAS_CORPORATE_DESKTOP_COPY,
+    expiresWithChristmas: true,
+    title: "Christmas Gifts\nfor Your Team",
+    subtitle: "CORPORATE & BULK ORDERS",
+    description: "",
     categoryTag: "",
     buttonText: "Order on WhatsApp",
-    img: "/images/christmas/hero-desktop.webp",
-    mobileImg: "/images/christmas/hero-mobile.webp",
+    img: "/images/christmas/slide-corporate-desktop.webp",
+    mobileImg: "/images/christmas/slide-corporate-mobile.webp",
     alt: "Men's watch in an open green gift box with a cream envelope, pine and a red bauble",
     url: XMAS_CORPORATE_WHATSAPP,
     bg: "",
 };
 
 export function promotionalSlides(slides: SlideData[], seasonal: boolean, now = Date.now()): SlideData[] {
-    const existing = seasonal
-        ? [christmasSlide, ...slides.filter((slide) => slide.url !== christmasSlide.url)]
-        : slides;
-    return isXmasCorporateActive(now) ? [corporateSlide, ...existing] : existing;
+    const active = isXmasCorporateActive(now);
+    const existing = slides.filter((slide) => slide.url !== christmasSlide.url && (!slide.expiresWithChristmas || active));
+    const seasonalSlides = seasonal && active ? [christmasSlide, ...existing] : existing;
+    return active ? [corporateSlide, ...seasonalSlides] : seasonalSlides;
 }
 
 const Slider = async ({ seasonal = false }: { seasonal?: boolean } = {}) => {

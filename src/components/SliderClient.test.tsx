@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import SliderClient, { type SlideData } from "@/components/SliderClient";
-import { XMAS_CORPORATE_DESKTOP_COPY, XMAS_CORPORATE_MOBILE_COPY } from "@/lib/promos/xmasCorporate";
+import { readFileSync } from "node:fs";
 
 const slide = (n: number, extra: Partial<SlideData> = {}): SlideData => ({
   id: `s${n}`,
@@ -99,20 +99,49 @@ describe("SliderClient", () => {
 });
 
 
-describe("corporate slide artwork and copy", () => {
-  it("art-directs the supplied portrait and landscape pictures without changing legacy slides", () => {
-    const html = render([slide(0, { corporate: true, img: "/images/christmas/hero-desktop.webp", mobileImg: "/images/christmas/hero-mobile.webp", alt: "Approved hero description", description: XMAS_CORPORATE_DESKTOP_COPY })]);
-    expect(html).toContain('<picture>');
+describe("Christmas carousel frames and artwork", () => {
+  const festive = (n: number, corporate = false) => slide(n, {
+    corporate, expiresWithChristmas: true,
+    img: `/images/christmas/slide-${corporate ? "corporate" : "xmas"}-desktop.webp`,
+    mobileImg: `/images/christmas/slide-${corporate ? "corporate" : "xmas"}-mobile.webp`,
+    alt: "Approved hero description",
+    subtitle: corporate ? "CORPORATE & BULK ORDERS" : "SAME-DAY DELIVERY · CUSTOM ENGRAVING",
+  });
+
+  it("uses one fixed viewport and inherited frame heights for corporate, festive and existing slides", () => {
+    const html = render([festive(0, true), festive(1), slide(2)]);
+    expect(html.match(/h-56 sm:h-64 md:h-72 xl:h-\[22rem\]/g)).toHaveLength(1);
+    const frames = Array.from(html.matchAll(/aria-hidden="(?:true|false)" class="([^"]*)"/g));
+    expect(frames).toHaveLength(3);
+    for (const [, classes] of frames) {
+      expect(classes).toContain("h-full");
+      expect(classes).not.toMatch(/h-56|h-64|h-72|22rem/);
+    }
+    expect(html).toContain("flex h-full transition-transform");
+    expect(html).toContain("z-[6]");
+    const effects = readFileSync(new URL("./ChristmasEffects.module.css", import.meta.url), "utf8");
+    expect(effects).toContain("z-index: 5");
+  });
+
+  it("art-directs both festive slides, skips their overlay and keeps only one button per slide", () => {
+    const html = render([festive(0, true), festive(1)]);
+    expect(html.match(/<picture>/g)).toHaveLength(2);
+    for (const name of ["corporate", "xmas"]) {
+      expect(html).toContain(`srcSet="/images/christmas/slide-${name}-desktop.webp"`);
+    }
     expect(html).toContain('media="(min-width: 768px)"');
-    expect(html).toContain('srcSet="/images/christmas/hero-desktop.webp"');
     expect(html).toContain('alt="Approved hero description"');
-    expect(html).toContain(XMAS_CORPORATE_DESKTOP_COPY);
-    expect(html).toContain(XMAS_CORPORATE_MOBILE_COPY);
-    expect(html).toContain('href="/shop/christmas-gift-packages"');
+    expect(html).toContain('object-cover object-right');
+    expect(html).not.toContain("bg-gradient-to-t");
+    expect(html).not.toContain("Did you know");
+    expect(html.match(/<a /g)).toHaveLength(2);
+    expect(html).toContain("CORPORATE &amp; BULK ORDERS");
+    expect(html).toContain("SAME-DAY DELIVERY · CUSTOM ENGRAVING");
     expect(html.match(/rel="preload"/g)).toHaveLength(2);
     expect(html).toContain('media="(max-width: 767px)"');
     expect(html).toContain('imageSizes="100vw"');
     expect(html).toContain('loading="eager"');
     expect(render([slide(1)])).not.toContain('<picture>');
+    expect(render([slide(1)])).toContain("bg-gradient-to-t");
   });
 });

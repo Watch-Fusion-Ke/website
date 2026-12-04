@@ -32,8 +32,9 @@ describe("corporate Christmas slide", () => {
     expect(slides[1]).toBe(christmasSlide);
     expect(slides.slice(2)).toEqual(fallbackSlides);
   });
-  it("disappears at Nairobi midnight on 1 January while existing slides remain", () => {
-    expect(promotionalSlides(fallbackSlides, true, Date.parse("2026-12-31T21:00:00Z"))).toEqual([christmasSlide, ...fallbackSlides]);
+  it("disappears at Nairobi midnight on 1 January and never restores the old Christmas category slide", () => {
+    expect(promotionalSlides(fallbackSlides, true, Date.parse("2026-12-31T21:00:00Z"))).toEqual(fallbackSlides);
+    expect(promotionalSlides([christmasSlide, ...fallbackSlides], true, Date.parse("2027-01-02T00:00:00Z"))).toEqual(fallbackSlides);
     expect(promotionalSlides(fallbackSlides, false, Date.parse("2027-01-02T00:00:00Z"))).toEqual(fallbackSlides);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderMessage, orderUrl } from "@/lib/whatsappOrder";
+import { messageUrl, orderMessage, orderUrl } from "@/lib/whatsappOrder";
 import { WHATSAPP_NUMBER } from "@/lib/contact";
 
 const product = { name: "Naviforce NF9269 Men's Silver Dial Watch", price: 3500, url: "https://www.watchfusionkenya.com/naviforce-nf9269" };
@@ -56,4 +56,10 @@ describe("orderUrl", () => {
     expect(url.split("?")[1]).not.toContain("#");
     expect(new URL(url).searchParams.get("text")).toContain(`Gift & "Set" #1`);
   });
+});
+
+
+it("encodes an exact free-text message without adding product-order wording", () => {
+  const message = "Hello Watch Fusion, corporate/bulk & eTIMS-compliant receipt.";
+  expect(new URL(messageUrl(message)).searchParams.get("text")).toBe(message);
 });

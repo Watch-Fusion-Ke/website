@@ -9,10 +9,12 @@ const Add = ({
   productId,
   variantId,
   stockNumber,
+  availabilityLabel,
 }: {
   productId: string;
   variantId: string;
-  stockNumber: number;
+  stockNumber: number | null;
+  availabilityLabel?: string;
 }) => {
   const [quantity, setQuantity] = useState(1);
 
@@ -22,7 +24,7 @@ const Add = ({
     if (type === "d" && quantity > 1) {
       setQuantity((prev) => prev - 1);
     }
-    if (type === "i" && quantity < stockNumber) {
+    if (type === "i" && stockNumber !== null && quantity < stockNumber) {
       setQuantity((prev) => prev + 1);
     }
   };
@@ -38,7 +40,9 @@ const Add = ({
 
   // A quantity of 9999 only means "in stock, quantity not tracked", so it is never shown as a count.
   const stockNote =
-    stockNumber < 1 ? (
+    stockNumber === null ? (
+      <p className="whitespace-nowrap text-sm text-gray-600">{availabilityLabel ?? "Choose options"}</p>
+    ) : stockNumber < 1 ? (
       <p className="whitespace-nowrap text-sm text-red-500">Out of stock</p>
     ) : stockNumber < 100 ? (
       <p className="whitespace-nowrap text-sm text-gray-600">
@@ -69,14 +73,14 @@ const Add = ({
             aria-label="Increase quantity"
             className="w-10 h-10 cursor-pointer text-xl disabled:cursor-not-allowed disabled:opacity-20"
             onClick={() => handleQuantity("i")}
-            disabled={quantity === stockNumber}
+            disabled={stockNumber === null || quantity === stockNumber}
           >
             +
           </button>
         </div>
         <button
           onClick={handleAddToCart}
-          disabled={isLoading || stockNumber < 1}
+          disabled={isLoading || stockNumber === null || stockNumber < 1}
           className="flex-1 h-11 text-sm rounded-3xl bg-brand-navy text-white px-4 hover:bg-brand-gold hover:text-brand-navy transition-colors disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
         >
           Add to Cart

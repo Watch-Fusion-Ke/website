@@ -1,33 +1,92 @@
 "use client";
 
 import { products } from "@wix/stores";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Add from "./Add";
+import OrderOnWhatsApp from "./OrderOnWhatsApp";
+
+type VariantPrice = { price: number; discountedPrice: number };
+
+const priceOfVariant = (variant: products.Variant): VariantPrice | undefined => {
+    const priceData = variant.variant?.convertedPriceData ?? variant.variant?.priceData;
+    if (typeof priceData?.price !== "number") return undefined;
+    return {
+        price: priceData.price,
+        discountedPrice: priceData.discountedPrice ?? priceData.price,
+    };
+};
+
+const formatVariantPrice = (price: number) =>
+    new Intl.NumberFormat("en-KE", { maximumFractionDigits: 2 }).format(price);
 
 const CustomizeProducts = ({
                                productId,
                                variants,
                                productOptions,
+                               productName,
+                               productPrice,
+                               productDiscountedPrice,
+                               productUrl,
                            }: {
     productId: string;
     variants: products.Variant[];
     productOptions: products.ProductOption[];
+    productName: string;
+    productPrice?: number | null;
+    productDiscountedPrice?: number | null;
+    productUrl: string;
 }) => {
     const [selectedOptions, setSelectedOptions] = useState<{
         [key: string]: string;
     }>({});
-    const [selectedVariant, setSelectedVariant] = useState<products.Variant>();
-
-    useEffect(() => {
-        const variant = variants.find((v) => {
-            const variantChoices = v.choices;
-            if (!variantChoices) return false;
-            return Object.entries(selectedOptions).every(
-                ([key, value]) => variantChoices[key] === value
-            );
-        });
-        setSelectedVariant(variant);
-    }, [selectedOptions, variants]);
+    const hasFullSelection = productOptions.every(
+        (option) => option.name && selectedOptions[option.name] !== undefined
+    );
+    const selectedVariant = hasFullSelection
+        ? variants.find((variant) =>
+              productOptions.every(
+                  (option) =>
+                      option.name && variant.choices?.[option.name] === selectedOptions[option.name]
+              )
+          )
+        : undefined;
+    const matchingVariants = variants.filter((variant) =>
+        Object.entries(selectedOptions).every(([key, value]) => variant.choices?.[key] === value)
+    );
+    const matchingPrices = matchingVariants
+        .map(priceOfVariant)
+        .filter((price): price is VariantPrice => Boolean(price));
+    const matchingPriceKeys = new Set(
+        matchingPrices.map(({ price, discountedPrice }) => `${price}:${discountedPrice}`)
+    );
+    const selectedVariantPrice = selectedVariant
+        ? priceOfVariant(selectedVariant)
+        : matchingPriceKeys.size === 1
+          ? matchingPrices[0]
+          : undefined;
+    const variantPrices = variants.map(priceOfVariant).filter((price): price is VariantPrice => Boolean(price));
+    const hasDifferentPrices = new Set(
+        variantPrices.map(({ price, discountedPrice }) => `${price}:${discountedPrice}`)
+    ).size > 1;
+    const lowestVariantPrice = variantPrices.reduce<number | undefined>(
+        (lowest, price) => Math.min(lowest ?? price.discountedPrice, price.discountedPrice),
+        undefined
+    );
+    const fallbackPrice = productPrice ?? undefined;
+    const fallbackDiscountedPrice = productDiscountedPrice ?? fallbackPrice;
+    const whatsappPrice = selectedVariantPrice?.discountedPrice ?? fallbackDiscountedPrice;
+    const missingOptions = productOptions.filter(
+        (option) => option.name && selectedOptions[option.name] === undefined
+    );
+    const availabilityLabel =
+        missingOptions.length === 1
+            ? `Choose a ${missingOptions[0].name?.toLowerCase()}`
+            : "Choose options";
+    const stockNumber = selectedVariant
+        ? selectedVariant.stock?.quantity ?? (selectedVariant.stock?.inStock ? 9999 : 0)
+        : hasFullSelection
+          ? 0
+          : null;
 
     const handleOptionSelect = (optionType: string, choice: string) => {
         setSelectedOptions((prev) => ({ ...prev, [optionType]: choice }));
@@ -49,6 +108,34 @@ const CustomizeProducts = ({
 
     return (
         <div className="flex flex-col gap-6">
+            {hasDifferentPrices && !selectedVariantPrice ? (
+                <h2 className="font-semibold text-3xl">
+                    From KES {formatVariantPrice(lowestVariantPrice ?? fallbackDiscountedPrice ?? 0)}
+                </h2>
+            ) : hasDifferentPrices && selectedVariantPrice ? (
+                selectedVariantPrice.price === selectedVariantPrice.discountedPrice ? (
+                    <h2 className="font-semibold text-3xl">KES {formatVariantPrice(selectedVariantPrice.price)}</h2>
+                ) : (
+                    <div className="flex items-center gap-4">
+                        <h3 className="text-xl text-gray-500 line-through">
+                            KES {formatVariantPrice(selectedVariantPrice.price)}
+                        </h3>
+                        <h2 className="font-semibold text-3xl text-brand-navy">
+                            KES {formatVariantPrice(selectedVariantPrice.discountedPrice)}
+                        </h2>
+                    </div>
+                )
+            ) : fallbackPrice === fallbackDiscountedPrice ? (
+                <h2 className="font-semibold text-3xl">KES {fallbackPrice}</h2>
+            ) : (
+                <div className="flex items-center gap-4">
+                    <h3 className="text-xl text-gray-500 line-through">KES {fallbackPrice}</h3>
+                    <h2 className="font-semibold text-3xl text-brand-navy">KES {fallbackDiscountedPrice}</h2>
+                </div>
+            )}
+
+            <div className="h-[2px] bg-gray-100" />
+
             {productOptions.map((option) => (
                 <div className="flex flex-col gap-4" key={option.name}>
                     <h4 className="font-medium">Choose a {option.name}</h4>
@@ -111,16 +198,22 @@ const CustomizeProducts = ({
                     </ul>
                 </div>
             ))}
-            <Add
-                productId={productId}
-                variantId={
-                    selectedVariant?._id || "00000000-0000-0000-0000-000000000000"
-                }
-                stockNumber={
-                    selectedVariant?.stock?.quantity ??
-                    (selectedVariant?.stock?.inStock ? 9999 : 0)
-                }
-            />
+            <div className="flex flex-col gap-3">
+                <Add
+                    productId={productId}
+                    variantId={
+                        selectedVariant?._id || "00000000-0000-0000-0000-000000000000"
+                    }
+                    stockNumber={stockNumber}
+                    availabilityLabel={availabilityLabel}
+                />
+                <OrderOnWhatsApp
+                    name={productName}
+                    price={whatsappPrice ?? undefined}
+                    hasOptions
+                    url={productUrl}
+                />
+            </div>
             {/* COLOR */}
             {/*
           <ul className="flex items-center gap-3">

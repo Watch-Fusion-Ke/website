@@ -56,6 +56,8 @@ const SinglePage = async ({ params }: Props) => {
         return notFound();
     }
 
+    const hasProductOptions = Boolean(product.productOptions && product.productOptions.length > 0);
+
     return (
         <div className="px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative flex flex-col lg:flex-row gap-6 lg:gap-16 py-4 lg:py-8">
             {/* What search engines are told about the product, and where it sits in the shop */}
@@ -82,30 +84,35 @@ const SinglePage = async ({ params }: Props) => {
                 <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{product.name}</h1>
 
                 {/* Price */}
-                {product.price?.price === product.price?.discountedPrice ? (
-                    <h2 className="font-semibold text-3xl">KES {product.price?.price}</h2>
-                ) : (
-                    <div className="flex items-center gap-4">
-                        <h3 className="text-xl text-gray-500 line-through">
-                            KES {product.price?.price}
-                        </h3>
-                        <h2 className="font-semibold text-3xl text-brand-navy">
-                            KES {product.price?.discountedPrice}
-                        </h2>
-                    </div>
-                )}
+                {!hasProductOptions &&
+                    (product.price?.price === product.price?.discountedPrice ? (
+                        <h2 className="font-semibold text-3xl">KES {product.price?.price}</h2>
+                    ) : (
+                        <div className="flex items-center gap-4">
+                            <h3 className="text-xl text-gray-500 line-through">
+                                KES {product.price?.price}
+                            </h3>
+                            <h2 className="font-semibold text-3xl text-brand-navy">
+                                KES {product.price?.discountedPrice}
+                            </h2>
+                        </div>
+                    ))}
 
-                <div className="h-[2px] bg-gray-100" />
+                {!hasProductOptions && <div className="h-[2px] bg-gray-100" />}
 
                 {/* Add to Cart / Customize, with Order on WhatsApp right under it */}
-                <div className="flex flex-col gap-3">
-                    {product.variants && product.productOptions && product.productOptions.length > 0 ? (
-                        <CustomizeProducts
-                            productId={product._id!}
-                            variants={product.variants}
-                            productOptions={product.productOptions}
-                        />
-                    ) : (
+                {product.variants && hasProductOptions ? (
+                    <CustomizeProducts
+                        productId={product._id!}
+                        variants={product.variants}
+                        productOptions={product.productOptions!}
+                        productName={product.name ?? "this product"}
+                        productPrice={product.price?.price}
+                        productDiscountedPrice={product.price?.discountedPrice}
+                        productUrl={`${SITE_URL}/${slug}`}
+                    />
+                ) : (
+                    <div className="flex flex-col gap-3">
                         <Add
                             productId={product._id!}
                             variantId="00000000-0000-0000-0000-000000000000"
@@ -113,15 +120,13 @@ const SinglePage = async ({ params }: Props) => {
                               product.stock?.quantity ?? (product.stock?.inStock ? 9999 : 0)
                             }
                         />
-                    )}
-
-                    <OrderOnWhatsApp
-                        name={product.name ?? "this product"}
-                        price={product.price?.discountedPrice ?? product.price?.price ?? undefined}
-                        hasOptions={Boolean(product.productOptions && product.productOptions.length > 0)}
-                        url={`${SITE_URL}/${slug}`}
-                    />
-                </div>
+                        <OrderOnWhatsApp
+                            name={product.name ?? "this product"}
+                            price={product.price?.discountedPrice ?? product.price?.price ?? undefined}
+                            url={`${SITE_URL}/${slug}`}
+                        />
+                    </div>
+                )}
 
                 <div className="h-[2px] bg-gray-100" />
 

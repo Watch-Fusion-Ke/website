@@ -158,7 +158,7 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                                         href={slide.url || "/"}
                                         tabIndex={current === index ? 0 : -1}
                                         {...(slide.corporate ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                                        className="inline-block rounded-lg bg-brand-gold text-black font-bold py-2.5 px-6 text-sm hover:bg-brand-gold-dark active:scale-95 transition-all duration-200"
+                                        className={`inline-block rounded-lg bg-brand-gold text-black font-bold py-2.5 px-6 text-sm hover:bg-brand-gold-dark active:scale-95 transition-all duration-200 ${slide.expiresWithChristmas ? "whitespace-nowrap" : ""}`}
                                     >
                                         {slide.buttonText || "SHOP NOW"}
                                     </Link>

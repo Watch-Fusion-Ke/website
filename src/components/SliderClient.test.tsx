@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import SliderClient, { type SlideData } from "@/components/SliderClient";
+import { XMAS_CORPORATE_DESKTOP_COPY, XMAS_CORPORATE_MOBILE_COPY } from "@/lib/promos/xmasCorporate";
 
 const slide = (n: number, extra: Partial<SlideData> = {}): SlideData => ({
   id: `s${n}`,
@@ -94,5 +95,20 @@ describe("SliderClient", () => {
     const html = render([slide(1)]);
     expect(html).toContain("md:pl-16");
     expect(html).toContain("md:pr-20");
+  });
+});
+
+
+describe("corporate slide artwork and copy", () => {
+  it("art-directs the supplied portrait and landscape pictures without changing legacy slides", () => {
+    const html = render([slide(0, { corporate: true, img: "/images/christmas/hero-desktop.webp", mobileImg: "/images/christmas/hero-mobile.webp", alt: "Approved hero description", description: XMAS_CORPORATE_DESKTOP_COPY })]);
+    expect(html).toContain('<picture>');
+    expect(html).toContain('media="(min-width: 768px)"');
+    expect(html).toContain('srcSet="/images/christmas/hero-desktop.webp"');
+    expect(html).toContain('alt="Approved hero description"');
+    expect(html).toContain(XMAS_CORPORATE_DESKTOP_COPY);
+    expect(html).toContain(XMAS_CORPORATE_MOBILE_COPY);
+    expect(html).toContain('href="/shop/christmas-gift-packages"');
+    expect(render([slide(1)])).not.toContain('<picture>');
   });
 });

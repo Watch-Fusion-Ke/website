@@ -1,6 +1,7 @@
 import { wixClientServer } from "@/lib/wixClientServer";
 import SliderClient, { SlideData } from "./SliderClient";
 import { media as wixMedia } from "@wix/sdk";
+import { isXmasCorporateActive, XMAS_CORPORATE_DESKTOP_COPY, XMAS_CORPORATE_TITLE, XMAS_CORPORATE_WHATSAPP } from "@/lib/promos/xmasCorporate";
 
 // Fallback slides used when no CMS promotions exist. Two slides, as the shop owner asked.
 export const fallbackSlides: SlideData[] = [
@@ -37,6 +38,27 @@ export const christmasSlide: SlideData = {
     url: "/shop/christmas-gift-packages",
     bg: "from-zinc-900 via-black to-zinc-900",
 };
+
+export const corporateSlide: SlideData = {
+    id: "xmas-corporate-2026",
+    corporate: true,
+    title: XMAS_CORPORATE_TITLE,
+    description: XMAS_CORPORATE_DESKTOP_COPY,
+    categoryTag: "",
+    buttonText: "Order on WhatsApp",
+    img: "/images/christmas/hero-desktop.webp",
+    mobileImg: "/images/christmas/hero-mobile.webp",
+    alt: "Men's watch in an open green gift box with a cream envelope, pine and a red bauble",
+    url: XMAS_CORPORATE_WHATSAPP,
+    bg: "",
+};
+
+export function promotionalSlides(slides: SlideData[], seasonal: boolean, now = Date.now()): SlideData[] {
+    const existing = seasonal
+        ? [christmasSlide, ...slides.filter((slide) => slide.url !== christmasSlide.url)]
+        : slides;
+    return isXmasCorporateActive(now) ? [corporateSlide, ...existing] : existing;
+}
 
 const Slider = async ({ seasonal = false }: { seasonal?: boolean } = {}) => {
     let slides: SlideData[] = fallbackSlides;
@@ -86,9 +108,7 @@ const Slider = async ({ seasonal = false }: { seasonal?: boolean } = {}) => {
         console.warn("Banner: using the built-in slides, as the Promotions collection could not be read:", err instanceof Error ? err.message : "unknown error");
     }
 
-    const orderedSlides = seasonal
-        ? [christmasSlide, ...slides.filter((slide) => slide.url !== christmasSlide.url)]
-        : slides;
+    const orderedSlides = promotionalSlides(slides, seasonal);
     return <SliderClient slides={orderedSlides} />;
 };
 

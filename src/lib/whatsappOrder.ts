@@ -17,5 +17,7 @@ export const orderMessage = ({ name, price, url, hasOptions }: OrderProduct): st
 // A name from Wix can hold half of an emoji, which encodeURIComponent refuses. Broken characters are replaced first.
 const wellFormed = (text: string): string => text.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD");
 
-export const orderUrl = (product: OrderProduct): string =>
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wellFormed(orderMessage(product)))}`;
+export const messageUrl = (message: string): string =>
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wellFormed(message))}`;
+
+export const orderUrl = (product: OrderProduct): string => messageUrl(orderMessage(product));

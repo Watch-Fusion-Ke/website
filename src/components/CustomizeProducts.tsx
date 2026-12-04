@@ -50,7 +50,20 @@ const CustomizeProducts = ({
               )
           )
         : undefined;
-    const selectedVariantPrice = selectedVariant ? priceOfVariant(selectedVariant) : undefined;
+    const matchingVariants = variants.filter((variant) =>
+        Object.entries(selectedOptions).every(([key, value]) => variant.choices?.[key] === value)
+    );
+    const matchingPrices = matchingVariants
+        .map(priceOfVariant)
+        .filter((price): price is VariantPrice => Boolean(price));
+    const matchingPriceKeys = new Set(
+        matchingPrices.map(({ price, discountedPrice }) => `${price}:${discountedPrice}`)
+    );
+    const selectedVariantPrice = selectedVariant
+        ? priceOfVariant(selectedVariant)
+        : matchingPriceKeys.size === 1
+          ? matchingPrices[0]
+          : undefined;
     const variantPrices = variants.map(priceOfVariant).filter((price): price is VariantPrice => Boolean(price));
     const hasDifferentPrices = new Set(
         variantPrices.map(({ price, discountedPrice }) => `${price}:${discountedPrice}`)
@@ -62,6 +75,18 @@ const CustomizeProducts = ({
     const fallbackPrice = productPrice ?? undefined;
     const fallbackDiscountedPrice = productDiscountedPrice ?? fallbackPrice;
     const whatsappPrice = selectedVariantPrice?.discountedPrice ?? fallbackDiscountedPrice;
+    const missingOptions = productOptions.filter(
+        (option) => option.name && selectedOptions[option.name] === undefined
+    );
+    const availabilityLabel =
+        missingOptions.length === 1
+            ? `Choose a ${missingOptions[0].name?.toLowerCase()}`
+            : "Choose options";
+    const stockNumber = selectedVariant
+        ? selectedVariant.stock?.quantity ?? (selectedVariant.stock?.inStock ? 9999 : 0)
+        : hasFullSelection
+          ? 0
+          : null;
 
     const handleOptionSelect = (optionType: string, choice: string) => {
         setSelectedOptions((prev) => ({ ...prev, [optionType]: choice }));
@@ -179,10 +204,8 @@ const CustomizeProducts = ({
                     variantId={
                         selectedVariant?._id || "00000000-0000-0000-0000-000000000000"
                     }
-                    stockNumber={
-                        selectedVariant?.stock?.quantity ??
-                        (selectedVariant?.stock?.inStock ? 9999 : 0)
-                    }
+                    stockNumber={stockNumber}
+                    availabilityLabel={availabilityLabel}
                 />
                 <OrderOnWhatsApp
                     name={productName}

@@ -1,6 +1,6 @@
 'use client'
 import Link from "next/link";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { isTypingOrControl } from "@/lib/keyboard";
 import { isXmasCorporateActive, onXmasCorporateEnd, XMAS_CORPORATE_MOBILE_COPY, XMAS_CORPORATE_SHOP } from "@/lib/promos/xmasCorporate";
@@ -110,10 +110,18 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                             style={{ minWidth: "100%" }}
                         >
                             {slide.mobileImg ? (
-                                <picture>
-                                    <source media="(min-width: 768px)" srcSet={slide.img} />
-                                    <Image src={slide.mobileImg} alt={slide.alt || slide.title} fill sizes="100vw" className="object-cover" priority={index === 0} />
-                                </picture>
+                                <>
+                                    {index === 0 && (
+                                        <>
+                                            <link rel="preload" as="image" href={slide.img} media="(min-width: 768px)" />
+                                            <link rel="preload" as="image" imageSrcSet={getImageProps({ src: slide.mobileImg, alt: slide.alt || slide.title, fill: true, sizes: "100vw" }).props.srcSet} imageSizes="100vw" media="(max-width: 767px)" />
+                                        </>
+                                    )}
+                                    <picture>
+                                        <source media="(min-width: 768px)" srcSet={slide.img} />
+                                        <Image src={slide.mobileImg} alt={slide.alt || slide.title} fill sizes="100vw" className="object-cover" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : undefined} />
+                                    </picture>
+                                </>
                             ) : (
                                 <Image
                                     src={slide.img}

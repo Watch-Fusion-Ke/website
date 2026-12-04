@@ -109,6 +109,10 @@ describe("corporate slide artwork and copy", () => {
     expect(html).toContain(XMAS_CORPORATE_DESKTOP_COPY);
     expect(html).toContain(XMAS_CORPORATE_MOBILE_COPY);
     expect(html).toContain('href="/shop/christmas-gift-packages"');
+    expect(html.match(/rel="preload"/g)).toHaveLength(2);
+    expect(html).toContain('media="(max-width: 767px)"');
+    expect(html).toContain('imageSizes="100vw"');
+    expect(html).toContain('loading="eager"');
     expect(render([slide(1)])).not.toContain('<picture>');
   });
 });

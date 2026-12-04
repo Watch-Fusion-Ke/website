@@ -125,7 +125,7 @@ describe("Christmas carousel frames and artwork", () => {
 
   it("uses the desktop space for a continuous corporate heading and the invoice note", () => {
     const html = render([festive(0, true)]);
-    expect(html).toContain("md:max-w-none md:whitespace-normal");
+    expect(html).toContain("lg:max-w-none lg:whitespace-normal");
     expect(html).toContain("A long description of slide 0");
     expect(render([slide(1)])).not.toContain("A long description of slide 1");
   });

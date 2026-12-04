@@ -137,11 +137,11 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                             <div className={`absolute inset-0 flex flex-col items-start justify-end md:justify-center gap-3 px-4 pb-10 md:pb-0 md:pl-16 md:pr-20 text-left ${slide.mobileImg ? `max-md:pr-0 max-[359px]:gap-1 max-[359px]:pb-8 ${slide.corporate ? "max-md:right-[45%]" : "max-md:right-[39%]"}` : ""}`}>
                                 {/* The page has one main heading: the first slide's. The others look the same. */}
                                 {index === 0 ? (
-                                    <h1 className={`max-w-xl text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-semibold text-white whitespace-pre-line leading-tight ${slide.corporate ? "md:max-w-none md:whitespace-normal" : ""}`}>
+                                    <h1 className={`max-w-xl text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-semibold text-white whitespace-pre-line leading-tight ${slide.corporate ? "lg:max-w-none lg:whitespace-normal" : ""}`}>
                                         {slide.title}
                                     </h1>
                                 ) : (
-                                    <p className={`max-w-xl text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-semibold text-white whitespace-pre-line leading-tight ${slide.corporate ? "md:max-w-none md:whitespace-normal" : ""}`}>
+                                    <p className={`max-w-xl text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-semibold text-white whitespace-pre-line leading-tight ${slide.corporate ? "lg:max-w-none lg:whitespace-normal" : ""}`}>
                                         {slide.title}
                                     </p>
                                 )}
@@ -151,7 +151,7 @@ const SliderClient = ({ slides: initialSlides }: { slides: SlideData[] }) => {
                                     </p>
                                 )}
                                 {slide.corporate && slide.description && (
-                                    <p className="hidden md:block max-w-xl text-base leading-relaxed text-white">{slide.description}</p>
+                                    <p className="hidden md:block w-[55%] max-w-xl text-base leading-relaxed text-white">{slide.description}</p>
                                 )}
                                 <div className="contents">
                                     <Link

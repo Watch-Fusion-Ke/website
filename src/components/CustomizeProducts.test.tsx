@@ -8,13 +8,21 @@ import CustomizeProducts from "@/components/CustomizeProducts";
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock("@/components/Add", () => ({
-  default: () => <button type="button">Add to Cart</button>,
+  default: ({ stockNumber, availabilityLabel }: { stockNumber: number | null; availabilityLabel?: string }) => (
+    <div>
+      <span data-stock-note>{stockNumber === null ? availabilityLabel : stockNumber < 1 ? "Out of stock" : `Only ${stockNumber} left`}</span>
+      <button type="button" disabled={stockNumber === null || stockNumber < 1}>Add to Cart</button>
+    </div>
+  ),
 }));
 
 const productOptions: products.ProductOption[] = [
   {
     name: "Color",
-    choices: [{ description: "Green Dial", value: "#176b4d" }],
+    choices: [
+      { description: "Green Dial", value: "#176b4d" },
+      { description: "Gold Dial", value: "#d4af37" },
+    ],
   },
   {
     name: "Set",
@@ -26,22 +34,25 @@ const productOptions: products.ProductOption[] = [
 ];
 
 const variant = (
+  color: string,
   set: string,
   price: number,
   discountedPrice = price
 ): products.Variant => ({
   _id: set,
-  choices: { Color: "Green Dial", Set: set },
+  choices: { Color: color, Set: set },
   variant: {
     priceData: { currency: "KES", price, discountedPrice },
     convertedPriceData: { currency: "KES", price, discountedPrice },
   },
-  stock: { inStock: true, quantity: 5 },
+  stock: { inStock: true, quantity: 10 },
 });
 
 const mixedPriceVariants = [
-  variant("Pair: His and Hers", 5500),
-  variant("His watch only", 3000),
+  variant("Green Dial", "Pair: His and Hers", 5500),
+  variant("Gold Dial", "Pair: His and Hers", 5500),
+  variant("Green Dial", "His watch only", 3000),
+  variant("Gold Dial", "His watch only", 3000),
 ];
 
 const mount = async (variants: products.Variant[]) => {
@@ -99,10 +110,33 @@ describe("variant pricing", () => {
     await act(async () => root.unmount());
   });
 
+  it("shows an unambiguous partial selection price and prompts for the remaining option", async () => {
+    const { container, root } = await mount(mixedPriceVariants);
+    await clickChoice(container, "Pair: His and Hers");
+
+    expect(container.textContent).toContain("KES 5,500");
+    expect(container.textContent).not.toContain("From KES");
+    expect(container.querySelector("[data-stock-note]")?.textContent).toContain("Choose a color");
+    expect(container.textContent).not.toContain("Out of stock");
+    expect(container.querySelector("button")?.disabled).toBe(true);
+
+    const order = new URL(container.querySelector("a[aria-label^='Order on WhatsApp']")!.getAttribute("href")!);
+    expect(order.searchParams.get("text")).toContain("Price: KES 5,500");
+
+    await clickChoice(container, "Green Dial");
+    expect(container.textContent).toContain("Only 10 left");
+    expect(container.querySelector("[data-stock-note]")?.textContent).not.toContain("Choose a color");
+    expect(container.querySelector("button")?.disabled).toBe(false);
+
+    await act(async () => root.unmount());
+  });
+
   it("keeps the current price presentation for products whose variants all cost the same", async () => {
     const { container, root } = await mount([
-      variant("Pair: His and Hers", 3000),
-      variant("His watch only", 3000),
+      variant("Green Dial", "Pair: His and Hers", 3000),
+      variant("Gold Dial", "Pair: His and Hers", 3000),
+      variant("Green Dial", "His watch only", 3000),
+      variant("Gold Dial", "His watch only", 3000),
     ]);
 
     expect(container.textContent).toContain("KES 3000");
@@ -118,8 +152,10 @@ describe("variant pricing", () => {
 
   it("strikes through a selected variant's original price when discounted", async () => {
     const { container, root } = await mount([
-      variant("Pair: His and Hers", 6000, 5500),
-      variant("His watch only", 3000),
+      variant("Green Dial", "Pair: His and Hers", 6000, 5500),
+      variant("Gold Dial", "Pair: His and Hers", 6000, 5500),
+      variant("Green Dial", "His watch only", 3000),
+      variant("Gold Dial", "His watch only", 3000),
     ]);
 
     await clickChoice(container, "Green Dial");

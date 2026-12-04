@@ -7,7 +7,7 @@ vi.mock("@/hooks/useCartStore", () => ({ useCartStore: () => ({ addItem: () => {
 
 import Add from "@/components/Add";
 
-const render = (stockNumber: number) => renderToStaticMarkup(<Add productId="p" variantId="v" stockNumber={stockNumber} />);
+const render = (stockNumber: number | null, availabilityLabel?: string) => renderToStaticMarkup(<Add productId="p" variantId="v" stockNumber={stockNumber} availabilityLabel={availabilityLabel} />);
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 describe("Add (quantity row)", () => {
@@ -42,6 +42,13 @@ describe("Add (quantity row)", () => {
   it("says when the product is sold out, and disables the button", () => {
     const html = render(0);
     expect(text(html)).toContain("Out of stock");
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add to Cart</);
+  });
+
+  it("asks the shopper to finish choosing options while availability is unknown", () => {
+    const html = render(null, "Choose a Color");
+    expect(text(html)).toContain("Choose a Color");
+    expect(text(html)).not.toContain("Out of stock");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Add to Cart</);
   });
 

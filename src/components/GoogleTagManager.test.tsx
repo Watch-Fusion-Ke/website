@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import GoogleTagManager, { GTM_ID, GTM_SNIPPET, gtmEnabled } from "@/components/GoogleTagManager";
 
 describe("GoogleTagManager", () => {
@@ -19,7 +19,25 @@ describe("GoogleTagManager", () => {
     expect(gtmEnabled("production")).toBe(true);
     expect(gtmEnabled("preview")).toBe(false);
     expect(gtmEnabled("development")).toBe(false);
-    expect(gtmEnabled(undefined)).toBe(false);
+  });
+
+  describe("reading VERCEL_ENV when no value is passed", () => {
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("is on in a Vercel production deployment", () => {
+      vi.stubEnv("VERCEL_ENV", "production");
+      expect(gtmEnabled()).toBe(true);
+    });
+
+    it("is off on a Vercel preview", () => {
+      vi.stubEnv("VERCEL_ENV", "preview");
+      expect(gtmEnabled()).toBe(false);
+    });
+
+    it("is off outside Vercel, where VERCEL_ENV is not set", () => {
+      vi.stubEnv("VERCEL_ENV", undefined);
+      expect(gtmEnabled()).toBe(false);
+    });
   });
 
   it("renders nothing when switched off", () => {

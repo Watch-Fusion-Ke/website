@@ -60,16 +60,20 @@ export type ProductSeo = {
 };
 
 // The brands the shop sells. Many products have no brand entered in the store, but their names start with it.
-const BRANDS = ["Casio", "Naviforce", "Curren", "Poedagar", "Olevs", "Hannah Martin", "Reward", "Crrju"];
+const BRANDS = ["Casio", "Naviforce", "Curren", "Poedagar", "Olevs", "Hannah Martin", "Reward", "Crrju", "Wwoor", "Benyar", "Tomi"];
 
 // A name that starts with a brand but is a box, a gift or a spare part is not that brand's watch.
 const NOT_A_WATCH = /\b(gifts?|box(?:es)?|packages?|packs?|straps?|bands?|batter(?:y|ies)|cards?)\b/i;
+
+// "Silicone Strap Watch" and "Leather Strap Date Watch" are watches described by their strap: a strap or band word with "watch"
+// at most two words later is not an accessory. "Straps for Watch" still is.
+const STRAP_OF_A_WATCH = /\b(?:straps?|bands?)\b(?=(?:\s+(?!for\b)[\w'-]+){0,2}\s+watch(?:es)?\b)/gi;
 
 export const brandOf = (name: string, brand?: string | null): string | undefined => {
   const entered = brand?.trim();
   if (entered) return entered;
   const start = name.replace(/\s+/g, " ").trim();
-  if (NOT_A_WATCH.test(start)) return undefined;
+  if (NOT_A_WATCH.test(start.replace(STRAP_OF_A_WATCH, ""))) return undefined;
   const lower = start.toLowerCase();
   // Longest first, so a longer brand is never hidden behind a shorter one that begins the same way.
   return [...BRANDS]

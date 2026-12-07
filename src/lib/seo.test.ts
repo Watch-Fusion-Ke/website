@@ -264,6 +264,28 @@ describe("brandOf", () => {
     expect(brandOf("Naviforce Leather Strap", null)).toBeUndefined();
   });
 
+  it("keeps the brand of a watch named after its strap", () => {
+    expect(brandOf("Reward RD632829M Men's Ultra Slim Silicone Strap Watch", null)).toBe("Reward");
+    expect(brandOf("Reward RD831509M Men's Silicone Strap Watch, 3 Colours", null)).toBe("Reward");
+    expect(brandOf("Curren 8442 Men's Rubber and Silicone Strap Watch", null)).toBe("Curren");
+    expect(brandOf("Curren 8442 Men's Rubber Strap Watch", null)).toBe("Curren");
+    expect(brandOf("Curren 8438 Men's Silicone Strap Watch", null)).toBe("Curren");
+    expect(brandOf("Olevs 5568 Steel Band Watches", null)).toBe("Olevs");
+    expect(brandOf("Poedagar 9898 Men's Leather Strap Date Watch", null)).toBe("Poedagar");
+    expect(brandOf("Casio MTP-1381L-1AV Black Dial Leather Strap Men's Day-Date Watch", null)).toBe("Casio");
+    expect(brandOf("Benyar 5171 Men's Watch, 2 Colours", null)).toBe("Benyar");
+  });
+
+  it("still treats a strap sold on its own as an accessory", () => {
+    expect(brandOf("Curren Watch Strap", null)).toBeUndefined();
+    expect(brandOf("Naviforce Silicone Straps for Watch", null)).toBeUndefined();
+    expect(brandOf("Casio Strap Watch Gift Box", null)).toBeUndefined();
+  });
+
+  it("knows Wwoor", () => {
+    expect(brandOf("Wwoor 8858 Men's Square Dial Watch", null)).toBe("Wwoor");
+  });
+
   it("copes with odd spacing and a dash after the brand", () => {
     expect(brandOf("Casio\u00a0MTP-1374D", null)).toBe("Casio");
     expect(brandOf("Casio\tMTP", null)).toBe("Casio");

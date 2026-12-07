@@ -26,7 +26,7 @@ See `docs/branching.md`.
 The shop's GitHub account merges every PR. Agents never merge.
 
 - The preview uses the live store. An order placed on it is a real order.
-- Wix settings (client ID, app ID, featured and new-products category IDs) must exist in both Vercel Preview and Production. A green build does not prove they are set.
+- `NEXT_PUBLIC_WIX_CLIENT_ID` and `WIX_CLIENT_SECRET` must exist in both Vercel Preview and Production. A green build does not prove the secret is set.
 
 ## Architecture
 
@@ -35,7 +35,8 @@ The shop's GitHub account merges every PR. Agents never merge.
 - `src/components/CategoryRow.tsx`: the home category row. On a phone it is a scroll-snap strip, and each entry's place comes from the `--phone-order` CSS variable (`phoneOrder` in `siteMenu.ts`); a computer ignores it.
 - `src/lib/wixClientServer.ts`: server-side Wix client. Reads the visitor `refreshToken` cookie. `src/context/wixContext.tsx`: browser-side Wix client, same cookie.
 - `src/middleware.ts`: issues a Wix visitor token and sets the `refreshToken` cookie (30 days) when none exists. Its `matcher` skips static files and pictures, and a Wix outage must never fail a page.
-- `src/hooks/useCartStore.ts`: Zustand cart state over the Wix current-cart API.
+- `src/hooks/useCartStore.ts`: Zustand cart state over the Wix current-cart API. The Stores app ID sent with each cart line is the fixed `STORES_APP_ID` in `src/lib/wixApps.ts`, not an environment setting.
+- `src/lib/homeProducts.ts` builds the home page product sections.
 - Delivery: `src/app/api/delivery/route.ts` and `src/lib/deliveryService.ts` add one custom cart line "Delivery: <area>" using the admin token. Delivery is free from Ksh 10,000 of goods (`FREE_DELIVERY_FROM` in `src/lib/delivery.ts`, summed in whole cents from Cart V2 `pricing.totalPrice`); the cart page and pop-up re-price the fee when the basket crosses that line (`src/lib/feeSync.ts`).
 - Gift vouchers are never created by the site. `/gift-vouchers` collects the request and hands it to WhatsApp; staff issue the card in the Wix dashboard (Gift Card Sales) after payment is confirmed.
 - Checkout hands off to a Wix-hosted page through a redirect session. Return URLs use `SITE_URL` from `src/lib/site.ts`.
@@ -43,15 +44,12 @@ The shop's GitHub account merges every PR. Agents never merge.
 
 ## Environment & Secrets
 
-Set in `.env.local` locally and in the Vercel project settings in production. Never commit values. None of these is checked at boot; each is read with a `!` assertion, so a missing value fails at request time, not at startup.
+Set in `.env.local` locally and in the Vercel project settings in production. Never commit values. Nothing is checked at boot. `NEXT_PUBLIC_WIX_CLIENT_ID` is read with a `!` assertion, so a missing value fails at request time. `WIX_CLIENT_SECRET` is checked by `adminConfigured()` in `src/lib/wixAdmin.ts`, which switches the features that need it off without an error.
 
 | Variable | Required | Used for | When missing |
 |---|---|---|---|
 | `NEXT_PUBLIC_WIX_CLIENT_ID` | yes | Wix OAuth client for visitor and member sessions (middleware, server, browser) | Wix auth fails with "Failed to fetch tokens from OAuth API: Bad Request, invalid_request". `next build` fails while prerendering `/`. |
-| `NEXT_PUBLIC_WIX_APP_ID` | yes | Catalog app ID sent when adding an item to the cart | Add to cart fails; the error is logged to the console and swallowed. |
-| `FEATURED_PRODUCTS_CATEGORY_ID` | yes | Collection shown under "Customer Favourites" | Home section falls back to a name lookup ("Editor's Picks"); if that also misses, the product list is unfiltered. |
-| `NEW_PRODUCTS_CATEGORY_ID` | yes | Collection shown under "New Products" | The list is unfiltered and shows all products. |
-| `WIX_CLIENT_SECRET` | yes, on Vercel (delivery fee and contact form) | Server-only secret of the project's Wix OAuth client, used with `NEXT_PUBLIC_WIX_CLIENT_ID` for the `client_credentials` grant, so the server can add the delivery fee as a custom cart item. Source: https://dev.wix.com/docs/go-headless/authentication/admin/make-admin-api-calls-with-client-credentials | The delivery-fee step stays switched off and no fee is added to the cart. Never prefix with `NEXT_PUBLIC_`, never log it, never commit it. |
+| `WIX_CLIENT_SECRET` | yes, on Vercel (delivery fee and contact form) | Server-only secret of the project's Wix OAuth client, used with `NEXT_PUBLIC_WIX_CLIENT_ID` for the `client_credentials` grant, so the server can add the delivery fee as a custom cart item and send contact-form messages. Source: https://dev.wix.com/docs/go-headless/authentication/admin/make-admin-api-calls-with-client-credentials | No delivery fee is added to the cart, the delivery-fee endpoint answers 503, and the contact form reports itself unavailable. Never prefix with `NEXT_PUBLIC_`, never log it, never commit it. |
 
 `NEXT_PUBLIC_*` values are inlined into the browser bundle by design. The Wix client ID is a public identifier, not a secret.
 
@@ -71,6 +69,8 @@ Set in `.env.local` locally and in the Vercel project settings in production. Ne
 ## Working rules
 
 - Prefer simple, reliable solutions over clever ones.
+- State assumptions instead of asking when a sensible default exists.
+- Never commit secrets or Wix keys. Environment values belong in Vercel.
 - Do not make design or visual changes that were not asked for. If a request implies one, say so in the PR.
 - Keep PR summaries short enough for a non-technical owner: what changed, what to look at on the preview, anything to check.
 - The repo is public. No personal names of the owner, staff or customers in code, commits, PRs or product text; say "the shop" or "the owner".
@@ -96,9 +96,9 @@ This is third-party code taken over from another developer. Install with `npm ci
 
 `@wix/sdk`, `@wix/stores`, `@wix/ecom` and `@wix/redirects` are set to `latest` in `package.json`. The lockfile pins what is installed, so a lockfile change can change SDK behaviour with no code change. Do not run `npm update` or regenerate the lockfile casually.
 
-### Errors from Wix queries are swallowed
+### Some Wix errors are only logged
 
-`ProductList` catches and ignores a failed category lookup, and the cart store logs and drops errors. A broken Wix connection can look like an empty page rather than an error. Check server logs, not just the rendered page.
+When the category lookup fails, `ProductList` logs it and falls back to the id it was given; a failed product search shows "We could not load the products right now". The cart store logs and drops errors, so a broken Wix connection can look like a cart that does nothing. Check server and browser logs, not just the rendered page.
 
 ### Next.js upgrade is pending
 

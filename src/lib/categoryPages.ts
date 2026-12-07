@@ -46,6 +46,14 @@ export const loadCategoryPages = async (fetchLike: FetchLike): Promise<CategoryP
   });
 };
 
+// The shop writes a category's text in Wix as lines: the first is a short lead shown above the products, and any further lines
+// are paragraphs shown under them, so the products stay on a phone's first screen. Wix keeps up to 600 characters of plain text:
+// https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/categories/query-categories
+export const splitDescription = (text: string): { lead: string; more: string[] } => {
+  const lines = text.split(/\n+/).map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line !== "");
+  return { lead: lines[0] ?? "", more: lines.slice(1) };
+};
+
 export const findCategory = (categories: CategoryPage[], slug: string): CategoryPage | undefined =>
   slug ? categories.find((c) => c.slug === slug) : undefined;
 

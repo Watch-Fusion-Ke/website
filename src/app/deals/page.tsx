@@ -1,5 +1,6 @@
 import { pageShare } from "@/lib/seo";
 import ProductList from "@/components/ProductList";
+import CategoryAbout from "@/components/CategoryAbout";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -9,6 +10,10 @@ export const metadata = {
     alternates: { canonical: "/deals" },
     openGraph: pageShare("/deals"),
 };
+
+// Shown under the offers. Waiting for the shop's approval, with the category text (issue #124).
+const DEALS_ABOUT =
+    "Each deal shows the old price crossed out next to the new one, and how much you save. The offers change often, so check back. Delivery in Nairobi takes from 30 minutes to 48 hours depending on your area, and orders from KES 10,000 deliver free.";
 
 // Lists the products that are really on sale: those with an old price set above the current price in Wix.
 // Nothing here needs updating by hand. Changing a price in Wix changes this page.
@@ -48,6 +53,8 @@ export default async function DealsPage({
                     />
                 </Suspense>
             </section>
+
+            <CategoryAbout heading="About our deals" paragraphs={[DEALS_ABOUT]} />
         </div>
     );
 }

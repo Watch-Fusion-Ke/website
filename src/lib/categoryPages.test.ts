@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  splitDescription,
   CATEGORIES_QUERY_URL,
   categoryDescription,
   categoryHref,
@@ -182,5 +183,23 @@ describe("a page with filters or a search", () => {
     expect(hasFilters({})).toBe(false);
     expect(hasFilters({ page: "2" })).toBe(false);
     expect(hasFilters({ name: "" })).toBe(false);
+  });
+});
+
+describe("a category's text", () => {
+  it("puts the first line above the products and the rest under them", () => {
+    expect(splitDescription("Olevs watches in Nairobi.\n\nOur range is mostly chronographs.\nSecond paragraph.")).toEqual({
+      lead: "Olevs watches in Nairobi.",
+      more: ["Our range is mostly chronographs.", "Second paragraph."],
+    });
+  });
+
+  it("keeps a one-line description above the products, as before", () => {
+    expect(splitDescription("Casio watches for men and ladies.")).toEqual({ lead: "Casio watches for men and ladies.", more: [] });
+  });
+
+  it("tidies spaces and gives nothing for an empty description", () => {
+    expect(splitDescription("  A   lead \r\n  \n more  ")).toEqual({ lead: "A lead", more: ["more"] });
+    expect(splitDescription("")).toEqual({ lead: "", more: [] });
   });
 });

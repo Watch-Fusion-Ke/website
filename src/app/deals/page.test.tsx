@@ -45,3 +45,13 @@ describe("Deals page", () => {
     expect(await render()).not.toMatch(/pink|red-|rose-/);
   });
 });
+
+describe("deals page text under the offers", () => {
+  it("explains the deals and Nairobi delivery after the product list", async () => {
+    const html = await render();
+    const about = html.indexOf("About our deals");
+    expect(about).toBeGreaterThan(html.indexOf('data-testid="product-list"'));
+    expect(html).toContain("The offers change often, so check back.");
+    expect(html).toContain("from 30 minutes to 48 hours depending on your area");
+  });
+});

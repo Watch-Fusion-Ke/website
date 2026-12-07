@@ -4,7 +4,8 @@ import Filter from "@/components/Filter";
 import CategoryChips from "@/components/CategoryChips";
 import { wixClientServer } from "@/lib/wixClientServer";
 import { getPriceBounds } from "@/lib/storeProducts";
-import { ALL_PRODUCTS_SLUG, categoryHref, type CategoryPage } from "@/lib/categoryPages";
+import CategoryAbout from "@/components/CategoryAbout";
+import { ALL_PRODUCTS_SLUG, categoryHref, splitDescription, type CategoryPage } from "@/lib/categoryPages";
 import { breadcrumbJsonLd, jsonLdScript } from "@/lib/seo";
 
 type Params = { [key: string]: string | string[] | undefined };
@@ -17,6 +18,7 @@ const ShopListing = async ({ category, categories, searchParams }: { category: C
   const bounds = await getPriceBounds((url, init) => wixClient.fetchWithAuth(url, init));
 
   // The pills come from the store's real categories, so none of them is a dead link.
+  const text = splitDescription(category?.description ?? "");
   const chips = categories.filter((c) => c.slug !== ALL_PRODUCTS_SLUG).map((c) => ({ name: c.name, slug: c.slug }));
 
   return (
@@ -41,7 +43,7 @@ const ShopListing = async ({ category, categories, searchParams }: { category: C
           {searched
             ? "Matching products from the whole shop"
             : category
-              ? category.description || `Browse our ${category.name} collection`
+              ? text.lead || `Browse our ${category.name} collection`
               : "Browse our complete collection"}
         </p>
       </div>
@@ -59,6 +61,8 @@ const ShopListing = async ({ category, categories, searchParams }: { category: C
           <ProductList categoryId={category?.id ?? ""} searchParams={searchParams} />
         </Suspense>
       </div>
+
+      {category && !searched && <CategoryAbout heading={`About our ${category.name} range`} paragraphs={text.more} />}
     </div>
   );
 };

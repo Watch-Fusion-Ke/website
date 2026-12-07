@@ -60,16 +60,25 @@ export type ProductSeo = {
 };
 
 // The brands the shop sells. Many products have no brand entered in the store, but their names start with it.
-const BRANDS = ["Casio", "Naviforce", "Curren", "Poedagar", "Olevs", "Hannah Martin", "Reward", "Crrju"];
+const BRANDS = ["Casio", "Naviforce", "Curren", "Poedagar", "Olevs", "Hannah Martin", "Reward", "Crrju", "Wwoor", "Benyar", "Tomi"];
 
 // A name that starts with a brand but is a box, a gift or a spare part is not that brand's watch.
-const NOT_A_WATCH = /\b(gifts?|box(?:es)?|packages?|packs?|straps?|bands?|batter(?:y|ies)|cards?)\b/i;
+const NOT_A_WATCH = /\b(gifts?|box(?:es)?|packages?|packs?|straps?|bands?|batter(?:y|ies)|cards?|spare|replacement)\b/i;
+
+// "Silicone Strap Watch" and "Leather Strap Date Watch" are watches described by their strap: a strap or band word with "watch"
+// or "wristwatch" at most two words later is not an accessory. A strap followed by a linking word ("Straps for Watch",
+// "Strap Fits Casio Watch", "Strap to Watch") still is; "for men", "for ladies" and the like describe the watch.
+const LINK_AFTER_STRAP = "(?:for(?!\\s+(?:men|women|ladies|him|her|kids|boys|girls)\\b)|fits?|to|with|compatible)\\b";
+const STRAP_OF_A_WATCH_SOURCE =
+  `\\b(?:straps?|bands?)\\b(?!\\s+${LINK_AFTER_STRAP})(?=(?:\\s+[\\w'\u2019-]+){0,2}\\s+(?:wrist)?watch(?:es)?\\b)`;
+// A fresh expression per call, so no match position is ever carried over from one name to the next.
+const withoutStrapOfAWatch = (name: string) => name.replace(new RegExp(STRAP_OF_A_WATCH_SOURCE, "gi"), "");
 
 export const brandOf = (name: string, brand?: string | null): string | undefined => {
   const entered = brand?.trim();
   if (entered) return entered;
   const start = name.replace(/\s+/g, " ").trim();
-  if (NOT_A_WATCH.test(start)) return undefined;
+  if (NOT_A_WATCH.test(withoutStrapOfAWatch(start))) return undefined;
   const lower = start.toLowerCase();
   // Longest first, so a longer brand is never hidden behind a shorter one that begins the same way.
   return [...BRANDS]

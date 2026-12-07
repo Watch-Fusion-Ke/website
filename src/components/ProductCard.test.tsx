@@ -92,18 +92,29 @@ describe("ProductCardView ribbon", () => {
     const html = render(card({ ribbons: ["New Arrival", "Best Seller"] }));
     expect(html).toContain(">New Arrival</span>");
     expect(html).not.toContain("Best Seller");
-    expect(html).toMatch(/top-2 right-2/);
   });
 
-  it("shows no ribbon tag when the product has none", () => {
-    expect(render(card())).not.toContain("bg-brand-navy px-2");
+  it("shows no tag row when the product has no ribbon and no sale", () => {
+    expect(render(card())).not.toContain("data-tags");
   });
 
-  it("keeps the ribbon and the sale tag in opposite corners", () => {
-    const html = render(card({ ribbons: ["New Arrival"], compareAtLabel: "KES 4,375", discountPercent: 20 }));
-    expect(html).toContain("Sale 20% off");
-    expect(html).toContain(">New Arrival</span>");
-    expect(html).toMatch(/top-2 left-2[^"]*bg-brand-gold/);
-    expect(html).toMatch(/max-w-\[45%\][^"]*|top-2 right-2[^"]*max-w-\[45%\]/);
+  it("puts the sale tag and the ribbon in one wrapping row, sale first, so the ribbon can drop below but never cover it", () => {
+    const html = render(card({ ribbons: ["Christmas Gift"], compareAtLabel: "KES 4,375", discountPercent: 20 }));
+    const row = html.match(/<div data-tags="[^"]*" class="([^"]*)">(.*?)<\/div>/);
+    expect(row).not.toBeNull();
+    expect(row![1]).toContain("flex-wrap");
+    expect(row![1]).toContain("justify-between");
+    expect(row![2].indexOf("Sale 20% off")).toBeLessThan(row![2].indexOf("Christmas Gift"));
+    expect(row![2]).toMatch(/<span title="Christmas Gift" class="[^"]*ml-auto/);
+  });
+
+  it("leaves out a plain Sale ribbon when the sale tag already shows, and uses the next ribbon", () => {
+    const html = render(card({ ribbons: ["Sale", "Christmas Gift"], compareAtLabel: "KES 4,375", discountPercent: 20 }));
+    expect(html).not.toContain(">Sale</span>");
+    expect(html).toContain(">Christmas Gift</span>");
+  });
+
+  it("keeps a Sale ribbon on a card that is not on sale", () => {
+    expect(render(card({ ribbons: ["Sale"] }))).toContain(">Sale</span>");
   });
 });

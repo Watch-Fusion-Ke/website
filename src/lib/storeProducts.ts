@@ -176,9 +176,15 @@ type WixProduct = {
   additionalRibbons?: { name?: string }[] | null;
 };
 
-// Ribbon names are free text from the Wix dashboard: drop blanks and repeats, keep the main ribbon first.
-export const ribbonNames = (names: (string | null | undefined)[]): string[] =>
-  names.map((n) => (n ?? "").replace(/\s+/g, " ").trim()).filter((n, i, all) => n !== "" && all.indexOf(n) === i);
+// Ribbon names are free text from the Wix dashboard: drop blanks and repeats (ignoring capitals), keep the main ribbon first.
+export const ribbonNames = (names: (string | null | undefined)[]): string[] => {
+  const tidy = names.map((n) => (n ?? "").replace(/\s+/g, " ").trim());
+  const keys = tidy.map((n) => n.toLowerCase());
+  return tidy.filter((n, i) => n !== "" && keys.indexOf(keys[i]) === i);
+};
+
+// A ribbon that only says "Sale" adds nothing next to the card's own "Sale n% off" tag.
+export const isSaleRibbon = (name: string): boolean => /^\s*(on\s+)?sale\s*!?\s*$/i.test(name);
 
 const ribbonsOf = (product: WixProduct): string[] =>
   ribbonNames([product.ribbon?.name, ...(product.additionalRibbons ?? []).map((r) => r?.name)]);
@@ -237,6 +243,25 @@ export const getPriceBounds = async (fetchLike: FetchLike): Promise<Bounds | nul
     return roundBounds(Math.min(...prices), Math.max(...prices));
   } catch {
     return null;
+  }
+};
+
+// The ribbons on one product, read from Catalog V3 by slug. The product page's own data comes from the older V1 query, which
+// carries no additional ribbons. A failed read gives no ribbons, so it can never break the page. Slug is a filterable field:
+// https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/search-products
+export const getProductRibbons = async (fetchLike: FetchLike, slug: string): Promise<string[]> => {
+  try {
+    const response = await fetchLike(PRODUCTS_SEARCH_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ search: { filter: { slug: { $eq: slug } }, cursorPaging: { limit: 1 } } }),
+    });
+    if (!response.ok) return [];
+    const json = await response.json();
+    const product = Array.isArray(json.products) ? (json.products[0] as WixProduct | undefined) : undefined;
+    return product && product.slug === slug ? ribbonsOf(product) : [];
+  } catch {
+    return [];
   }
 };
 

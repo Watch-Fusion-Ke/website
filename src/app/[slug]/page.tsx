@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, jsonLdScript, productJsonLd, productMetadata } from "
 import type { SeoTag } from "@/lib/categoryPages";
 import { SITE_URL } from "@/lib/site";
 import RibbonTag from "@/components/RibbonTag";
-import { ribbonNames } from "@/lib/storeProducts";
+import { getProductRibbons, ribbonNames } from "@/lib/storeProducts";
 
 type Props = {
     params: { slug: string };
@@ -59,8 +59,10 @@ const SinglePage = async ({ params }: Props) => {
     }
 
     const hasProductOptions = Boolean(product.productOptions && product.productOptions.length > 0);
-    // Wix ribbons set on the product, such as "New Arrival".
-    const ribbons = ribbonNames([product.ribbon, ...(product.ribbons ?? []).map((r) => r?.text)]);
+    // Wix ribbons set on the product, such as "New Arrival": all of them from Catalog V3, or the main one from the V1 data if that read fails.
+    const wixClient = await wixClientServer();
+    const v3Ribbons = await getProductRibbons((url, init) => wixClient.fetchWithAuth(url, init), slug);
+    const ribbons = v3Ribbons.length > 0 ? v3Ribbons : ribbonNames([product.ribbon, ...(product.ribbons ?? []).map((r) => r?.text)]);
 
     return (
         <div className="px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative flex flex-col lg:flex-row gap-6 lg:gap-16 py-4 lg:py-8">

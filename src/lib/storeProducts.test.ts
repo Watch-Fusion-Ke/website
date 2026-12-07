@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   ribbonNames,
+  isSaleRibbon,
+  getProductRibbons,
   PRODUCTS_SEARCH_URL,
   getPriceBounds,
   buildSearchBody,
@@ -343,5 +345,37 @@ describe("ribbonNames", () => {
   it("drops blanks and repeats and tidies spacing", () => {
     expect(ribbonNames([null, " Sale ", "", undefined, "Sale", "Best  Seller"])).toEqual(["Sale", "Best Seller"]);
     expect(ribbonNames([])).toEqual([]);
+    expect(ribbonNames(["New Arrival", "new  arrival"])).toEqual(["New Arrival"]);
+  });
+
+  it("knows a ribbon that only says Sale", () => {
+    for (const name of ["Sale", "SALE!", "On sale"]) expect(isSaleRibbon(name)).toBe(true);
+    for (const name of ["Sale 20%", "Christmas Gift", "Wholesale"]) expect(isSaleRibbon(name)).toBe(false);
+  });
+});
+
+describe("getProductRibbons", () => {
+  const respond = (body: unknown, ok = true) => async () => ({ ok, json: async () => body }) as Response;
+
+  it("asks V3 search for the one product with that slug", async () => {
+    const calls: { url: string; body: string }[] = [];
+    const fetchLike = async (url: string, init?: RequestInit) => {
+      calls.push({ url, body: String(init?.body) });
+      return { ok: true, json: async () => ({ products: [] }) } as Response;
+    };
+    await getProductRibbons(fetchLike, "executive-gift-box");
+    expect(calls[0].url).toBe(PRODUCTS_SEARCH_URL);
+    expect(JSON.parse(calls[0].body)).toEqual({ search: { filter: { slug: { $eq: "executive-gift-box" } }, cursorPaging: { limit: 1 } } });
+  });
+
+  it("returns the main and additional ribbons", async () => {
+    const product = { id: "1", slug: "a", name: "A", ribbon: { name: "Christmas Gift" }, additionalRibbons: [{ name: "Best Seller" }] };
+    expect(await getProductRibbons(respond({ products: [product] }), "a")).toEqual(["Christmas Gift", "Best Seller"]);
+  });
+
+  it("gives no ribbons for another slug, a failed request or a thrown error", async () => {
+    expect(await getProductRibbons(respond({ products: [{ id: "1", slug: "b", name: "B", ribbon: { name: "X" } }] }), "a")).toEqual([]);
+    expect(await getProductRibbons(respond({}, false), "a")).toEqual([]);
+    expect(await getProductRibbons(async () => { throw new Error("down"); }, "a")).toEqual([]);
   });
 });

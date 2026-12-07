@@ -79,6 +79,24 @@ export const brandOf = (name: string, brand?: string | null): string | undefined
 
 const productUrl = (slug: string) => `${SITE_URL}/${slug}`;
 
+// The terms on /return-policy, written the way Google reads them: exchange (no money back) within 48 hours, in store or by
+// delivery, and the shopper pays the delivery. Watches and gifts are covered; an engraved item is not, which the linked page says.
+// Values from Google's docs:
+// https://developers.google.com/search/docs/appearance/structured-data/return-policy
+// https://developers.google.com/search/docs/appearance/structured-data/merchant-listing
+export const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "KE",
+  returnPolicyCountry: "KE",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 2,
+  returnMethod: ["https://schema.org/ReturnInStore", "https://schema.org/ReturnByMail"],
+  returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+  refundType: "https://schema.org/ExchangeRefund",
+  itemCondition: "https://schema.org/NewCondition",
+  merchantReturnLink: `${SITE_URL}/return-policy`,
+} as const;
+
 // Model and feature wording verified against Catalog V3 on 26 November 2026.
 // Selection and delivery evidence: docs/product-seo-quick-wins.md. Prices always come from the current product.
 const QUICK_WIN_PRODUCTS: Record<string, { model: string; watch: string; features: string }> = {
@@ -143,6 +161,7 @@ export const productJsonLd = (p: ProductSeo): object => {
             availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+            hasMerchantReturnPolicy: RETURN_POLICY,
           },
   };
 };

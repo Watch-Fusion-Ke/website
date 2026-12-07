@@ -6,6 +6,7 @@ import {
   organizationJsonLd,
   plainText,
   productJsonLd,
+  RETURN_POLICY,
   pageShare,
   productMetadata,
   summarise,
@@ -353,5 +354,40 @@ describe("jsonLdScript", () => {
     const out = jsonLdScript({ name: "</script><script>alert(1)</script>" });
     expect(out).not.toContain("</script>");
     expect(JSON.parse(out).name).toBe("</script><script>alert(1)</script>");
+  });
+});
+
+describe("return policy in the product data", () => {
+  const base = { slug: "x", description: "", imageUrl: null, sku: null, brand: null, inStock: true, seoTags: [] };
+  type Offer = { hasMerchantReturnPolicy?: unknown };
+  const offerOf = (name: string, price: number | null = 6000) => (productJsonLd({ ...base, name, price }) as { offers?: Offer }).offers;
+
+  it("matches the returns page: 48-hour exchange in Kenya, no money back, in store or by delivery at the shopper's cost", () => {
+    expect(RETURN_POLICY).toEqual({
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "KE",
+      returnPolicyCountry: "KE",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 2,
+      returnMethod: ["https://schema.org/ReturnInStore", "https://schema.org/ReturnByMail"],
+      returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      refundType: "https://schema.org/ExchangeRefund",
+      itemCondition: "https://schema.org/NewCondition",
+      merchantReturnLink: `${SITE_URL}/return-policy`,
+    });
+  });
+
+  it("never names a return fee amount, which Google forbids when the shopper pays", () => {
+    expect(RETURN_POLICY).not.toHaveProperty("returnShippingFeesAmount");
+  });
+
+  it("is on the offer of watches and gifts alike", () => {
+    for (const name of ["Casio MTP-V006L-1B Black Dial Leather Strap Men's Watch", "Executive Gift Box", "Pearl Necklace"]) {
+      expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(RETURN_POLICY);
+    }
+  });
+
+  it("has nowhere to go when the product has no price, and so no offer", () => {
+    expect(offerOf("Pearl Necklace", null)).toBeUndefined();
   });
 });

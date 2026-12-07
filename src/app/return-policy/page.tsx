@@ -11,7 +11,7 @@ import {
 export const metadata = {
   title: "Returns & Exchanges Policy",
   description:
-    "How to request a watch exchange from Watch Fusion Kenya within 48 hours, including delivery costs and replacement prices.",
+    "How to exchange a watch or gift from Watch Fusion Kenya within 48 hours, including what can be exchanged, delivery costs and replacement prices.",
   alternates: { canonical: "/return-policy" },
   openGraph: pageShare("/return-policy"),
 };
@@ -28,8 +28,8 @@ export default function ReturnPolicyPage() {
         </p>
         <h1 className="font-display text-4xl font-bold md:text-5xl">Returns &amp; exchanges policy</h1>
         <p className="mt-5 text-lg leading-relaxed text-gray-700">
-          If the watch you bought does not feel right for you, contact us within 48 hours of receiving
-          your delivery or making your in-store purchase. We can arrange an exchange for another item.
+          If the watch or gift you bought does not feel right for you, contact us within 48 hours of
+          receiving your delivery or making your in-store purchase. We can arrange an exchange for another item.
         </p>
       </div>
 
@@ -39,8 +39,8 @@ export default function ReturnPolicyPage() {
           <p className="mt-1 text-sm text-gray-700">Contact us to request an exchange. The item can be returned afterward.</p>
         </div>
         <div className="rounded-xl bg-brand-cream p-5">
-          <p className="font-display text-3xl font-bold text-brand-navy">Watches only</p>
-          <p className="mt-1 text-sm text-gray-700">This exchange policy applies to watches.</p>
+          <p className="font-display text-3xl font-bold text-brand-navy">Watches and gifts</p>
+          <p className="mt-1 text-sm text-gray-700">Engraved or personalised items cannot be exchanged.</p>
         </div>
         <div className="rounded-xl bg-brand-cream p-5">
           <p className="font-display text-3xl font-bold text-brand-navy">Exchange</p>
@@ -49,11 +49,19 @@ export default function ReturnPolicyPage() {
       </section>
 
       <section aria-labelledby="eligibility" className="mt-14 max-w-3xl">
-        <h2 id="eligibility" className="font-display text-3xl font-bold">Which watches can be exchanged?</h2>
+        <h2 id="eligibility" className="font-display text-3xl font-bold">What can be exchanged?</h2>
         <p className="mt-4 leading-relaxed text-gray-700">
-          This policy covers watches, including one that is not the size or weight you expected.
-          You may try the watch on. To be eligible for a change-of-mind exchange, it must be
-          undamaged and returned complete with the box and accessories supplied with it.
+          Watches, including one that is not the size or weight you expected. You may try the watch on.
+          To be eligible for a change-of-mind exchange, it must be undamaged and returned complete with
+          the box and accessories supplied with it.
+        </p>
+        <p className="mt-4 leading-relaxed text-gray-700">
+          Gifts, as long as nothing has been tampered with. Return the gift in its wrapping box, with
+          everything that came in it.
+        </p>
+        <p className="mt-4 leading-relaxed text-gray-700">
+          An item we engraved or personalised for you cannot be exchanged, because we cannot sell it to
+          anyone else.
         </p>
       </section>
 
@@ -63,7 +71,7 @@ export default function ReturnPolicyPage() {
           <li>
             <h3 className="font-semibold text-gray-900">1. Get in touch within 48 hours</h3>
             <p className="mt-1 leading-relaxed">
-              Tell us your order details and why you would like to exchange the watch. The 48-hour
+              Tell us your order details and why you would like to exchange the item. The 48-hour
               deadline is for contacting us; we will arrange the return with you afterward.
             </p>
           </li>
@@ -77,8 +85,8 @@ export default function ReturnPolicyPage() {
           <li>
             <h3 className="font-semibold text-gray-900">3. Arrange delivery</h3>
             <p className="mt-1 leading-relaxed">
-              You can bring the watch to our shop or arrange delivery back to us. If delivery is
-              used, you pay the cost of sending the watch back and the delivery cost of the exchange
+              You can bring the item to our shop or arrange delivery back to us. If delivery is
+              used, you pay the cost of sending the item back and the delivery cost of the exchange
               item to you. We will confirm those costs when arranging your exchange.
             </p>
           </li>
@@ -86,14 +94,14 @@ export default function ReturnPolicyPage() {
       </section>
 
       <section aria-labelledby="faults" className="mt-14 max-w-3xl">
-        <h2 id="faults" className="font-display text-3xl font-bold">Faulty or incorrect watches</h2>
+        <h2 id="faults" className="font-display text-3xl font-bold">Faulty or incorrect items</h2>
         <p className="mt-4 leading-relaxed text-gray-700">
-          If the watch arrives faulty or is not the one you ordered, contact us within 48 hours of
+          If an item arrives faulty or is not the one you ordered, contact us within 48 hours of
           receiving it (or buying it in store) so we can arrange an exchange. The same delivery
           arrangements above apply.
         </p>
         <p className="mt-4 leading-relaxed text-gray-700">
-          If a fault appears later, you can still contact us about the watch&apos;s warranty. We will
+          If a fault appears in a watch later, you can still contact us about the watch&apos;s warranty. We will
           check the warranty supplied with your watch and help you with the next steps. This policy
           does not limit your rights under applicable consumer law.
         </p>
@@ -101,7 +109,7 @@ export default function ReturnPolicyPage() {
 
       <section aria-labelledby="contact-us" className="mt-14 rounded-xl bg-brand-cream p-6 md:p-8">
         <h2 id="contact-us" className="font-display text-3xl font-bold">Contact us about an exchange</h2>
-        <p className="mt-2 text-gray-700">Please contact us before sending a watch back.</p>
+        <p className="mt-2 text-gray-700">Please contact us before sending anything back.</p>
         <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
           <a href={WHATSAPP_URL} className={link}>WhatsApp</a>
           <a href={PHONE_TEL} className={link}>Call {PHONE_DISPLAY}</a>

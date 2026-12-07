@@ -80,7 +80,8 @@ export const brandOf = (name: string, brand?: string | null): string | undefined
 const productUrl = (slug: string) => `${SITE_URL}/${slug}`;
 
 // The terms on /return-policy, written the way Google reads them: exchange (no money back) within 48 hours, in store or by
-// delivery, and the shopper pays the delivery. Watches and gifts are covered; an engraved item is not, which the linked page says.
+// delivery, and the shopper pays the delivery. The 48 hours is the time to tell the shop; Google's closest field is the return window.
+// Watches and gifts are covered; an engraved item is not, which the linked page says. Real flowers cannot be exchanged at all.
 // Values from Google's docs:
 // https://developers.google.com/search/docs/appearance/structured-data/return-policy
 // https://developers.google.com/search/docs/appearance/structured-data/merchant-listing
@@ -96,6 +97,17 @@ export const RETURN_POLICY = {
   itemCondition: "https://schema.org/NewCondition",
   merchantReturnLink: `${SITE_URL}/return-policy`,
 } as const;
+
+export const NO_RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "KE",
+  returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+  merchantReturnLink: `${SITE_URL}/return-policy`,
+} as const;
+
+// A flower box or a gift with real roses. "Rose gold" is a colour, not a flower.
+export const hasRealFlowers = (name: string): boolean =>
+  /\b(flowers?|bouquets?|roses)\b/i.test(name) || /\brose\b(?![\s-]*gold)/i.test(name);
 
 // Model and feature wording verified against Catalog V3 on 26 November 2026.
 // Selection and delivery evidence: docs/product-seo-quick-wins.md. Prices always come from the current product.
@@ -161,7 +173,7 @@ export const productJsonLd = (p: ProductSeo): object => {
             availability: p.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
             itemCondition: "https://schema.org/NewCondition",
             seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-            hasMerchantReturnPolicy: RETURN_POLICY,
+            hasMerchantReturnPolicy: hasRealFlowers(p.name) ? NO_RETURN_POLICY : RETURN_POLICY,
           },
   };
 };

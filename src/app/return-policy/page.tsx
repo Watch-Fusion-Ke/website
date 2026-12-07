@@ -40,7 +40,7 @@ export default function ReturnPolicyPage() {
         </div>
         <div className="rounded-xl bg-brand-cream p-5">
           <p className="font-display text-3xl font-bold text-brand-navy">Watches and gifts</p>
-          <p className="mt-1 text-sm text-gray-700">Engraved or personalised items cannot be exchanged.</p>
+          <p className="mt-1 text-sm text-gray-700">Engraved items and real flowers cannot be exchanged.</p>
         </div>
         <div className="rounded-xl bg-brand-cream p-5">
           <p className="font-display text-3xl font-bold text-brand-navy">Exchange</p>
@@ -61,7 +61,7 @@ export default function ReturnPolicyPage() {
         </p>
         <p className="mt-4 leading-relaxed text-gray-700">
           An item we engraved or personalised for you cannot be exchanged, because we cannot sell it to
-          anyone else.
+          anyone else. Flower boxes and gifts with real roses cannot be exchanged either.
         </p>
       </section>
 
@@ -72,7 +72,8 @@ export default function ReturnPolicyPage() {
             <h3 className="font-semibold text-gray-900">1. Get in touch within 48 hours</h3>
             <p className="mt-1 leading-relaxed">
               Tell us your order details and why you would like to exchange the item. The 48-hour
-              deadline is for contacting us; we will arrange the return with you afterward.
+              deadline is for contacting us; we will arrange the return with you afterward. After 48 hours
+              we cannot exchange the item; only its warranty applies, if it has one.
             </p>
           </li>
           <li>

@@ -7,6 +7,8 @@ import {
   plainText,
   productJsonLd,
   RETURN_POLICY,
+  NO_RETURN_POLICY,
+  hasRealFlowers,
   pageShare,
   productMetadata,
   summarise,
@@ -383,6 +385,20 @@ describe("return policy in the product data", () => {
 
   it("is on the offer of watches and gifts alike", () => {
     for (const name of ["Casio MTP-V006L-1B Black Dial Leather Strap Men's Watch", "Executive Gift Box", "Pearl Necklace"]) {
+      expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(RETURN_POLICY);
+    }
+  });
+
+  it("says a flower box or a gift with real roses cannot be returned", () => {
+    for (const name of ["LOVE Gift Box with Six Roses and Jewellery Slot", "Necklace Set and LOVE Rose Gift Box Bundle", "Christmas Flower Box"]) {
+      expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(NO_RETURN_POLICY);
+    }
+    expect(NO_RETURN_POLICY.returnPolicyCategory).toBe("https://schema.org/MerchantReturnNotPermitted");
+  });
+
+  it("does not mistake rose gold for flowers", () => {
+    for (const name of ["Poedagar 719 Rose Gold Faceted Dial Ladies' Watch", "Naviforce NF5042 Ladies' Watch, Gold or Rose-Gold", "Poedagar 312 Rosegold Ladies' Watch"]) {
+      expect(hasRealFlowers(name)).toBe(false);
       expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(RETURN_POLICY);
     }
   });

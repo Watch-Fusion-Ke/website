@@ -17,14 +17,19 @@ describe("returns page", () => {
     expect(html).toContain("in its wrapping box, with everything that came in it");
   });
 
-  it("rules out engraved or personalised items", () => {
-    expect(html).toContain("Engraved or personalised items cannot be exchanged");
+  it("rules out engraved or personalised items and real flowers", () => {
+    expect(html).toContain("Engraved items and real flowers cannot be exchanged");
+    expect(html).toContain("Flower boxes and gifts with real roses cannot be exchanged either");
     expect(html).toContain("engraved or personalised for you cannot be exchanged");
   });
 
   it("no longer limits the policy to watches", () => {
     expect(html).not.toContain("Watches only");
     expect(String(metadata.description)).toContain("watch or gift");
+  });
+
+  it("says nothing can be exchanged after 48 hours, only a warranty applies", () => {
+    expect(html).toContain("After 48 hours we cannot exchange the item; only its warranty applies, if it has one");
   });
 
   it("puts return delivery on the shopper, in store or by delivery", () => {

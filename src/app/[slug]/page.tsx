@@ -11,6 +11,8 @@ import { Metadata } from "next";
 import { breadcrumbJsonLd, jsonLdScript, productJsonLd, productMetadata } from "@/lib/seo";
 import type { SeoTag } from "@/lib/categoryPages";
 import { SITE_URL } from "@/lib/site";
+import RibbonTag from "@/components/RibbonTag";
+import { ribbonNames } from "@/lib/storeProducts";
 
 type Props = {
     params: { slug: string };
@@ -57,6 +59,8 @@ const SinglePage = async ({ params }: Props) => {
     }
 
     const hasProductOptions = Boolean(product.productOptions && product.productOptions.length > 0);
+    // Wix ribbons set on the product, such as "New Arrival".
+    const ribbons = ribbonNames([product.ribbon, ...(product.ribbons ?? []).map((r) => r?.text)]);
 
     return (
         <div className="px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative flex flex-col lg:flex-row gap-6 lg:gap-16 py-4 lg:py-8">
@@ -81,6 +85,11 @@ const SinglePage = async ({ params }: Props) => {
 
             {/* TEXTS */}
             <div className="w-full lg:w-1/2 flex flex-col gap-6">
+                {ribbons.length > 0 && (
+                    <div className="-mb-3 flex flex-wrap gap-2">
+                        {ribbons.map((name) => <RibbonTag key={name} name={name} />)}
+                    </div>
+                )}
                 <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{product.name}</h1>
 
                 {/* Price */}

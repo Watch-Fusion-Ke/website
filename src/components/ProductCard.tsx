@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ProductCard } from "@/lib/storeProducts";
+import RibbonTag from "@/components/RibbonTag";
 
 const SIZES = "(max-width: 1023px) 50vw, 25vw";
 
 // One product in a grid: photo, name over two lines, the price on its own line, one button.
 // A sale shows the old price struck through, the new price in navy and a gold tag with the percent off.
+// The product's main Wix ribbon sits in the opposite corner, so it never covers the sale tag.
 const ProductCardView = ({ product }: { product: ProductCard }) => {
     const onSale = product.compareAtLabel !== null && product.discountPercent !== null;
 
@@ -32,6 +34,9 @@ const ProductCardView = ({ product }: { product: ProductCard }) => {
                     <span className="absolute top-2 left-2 z-20 rounded bg-brand-gold px-2 py-0.5 text-xs font-bold text-brand-navy">
                         Sale {product.discountPercent}% off
                     </span>
+                )}
+                {product.ribbons?.[0] && (
+                    <RibbonTag name={product.ribbons[0]} className={`absolute top-2 right-2 z-20 ${onSale ? "max-w-[45%]" : "max-w-[calc(100%-1rem)]"}`} />
                 )}
             </div>
             <h3 className="font-medium leading-snug line-clamp-2 min-h-[2.75rem]">{product.name}</h3>

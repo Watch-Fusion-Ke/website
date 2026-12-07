@@ -12,6 +12,7 @@ const card = (extra: Partial<ProductCard> = {}): ProductCard => ({
   priceLabel: "KES 3,500",
   compareAtLabel: null,
   discountPercent: null,
+  ribbons: [],
   ...extra,
 });
 
@@ -83,5 +84,26 @@ describe("ProductCardView", () => {
     const second = encodeURIComponent("https://img/b.jpg");
     expect(render(card())).toContain(second);
     expect(render(card({ hoverImageUrl: null }))).not.toContain(second);
+  });
+});
+
+describe("ProductCardView ribbon", () => {
+  it("shows the main Wix ribbon on the photo", () => {
+    const html = render(card({ ribbons: ["New Arrival", "Best Seller"] }));
+    expect(html).toContain(">New Arrival</span>");
+    expect(html).not.toContain("Best Seller");
+    expect(html).toMatch(/top-2 right-2/);
+  });
+
+  it("shows no ribbon tag when the product has none", () => {
+    expect(render(card())).not.toContain("bg-brand-navy px-2");
+  });
+
+  it("keeps the ribbon and the sale tag in opposite corners", () => {
+    const html = render(card({ ribbons: ["New Arrival"], compareAtLabel: "KES 4,375", discountPercent: 20 }));
+    expect(html).toContain("Sale 20% off");
+    expect(html).toContain(">New Arrival</span>");
+    expect(html).toMatch(/top-2 left-2[^"]*bg-brand-gold/);
+    expect(html).toMatch(/max-w-\[45%\][^"]*|top-2 right-2[^"]*max-w-\[45%\]/);
   });
 });

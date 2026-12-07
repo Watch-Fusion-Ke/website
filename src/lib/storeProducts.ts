@@ -43,6 +43,8 @@ export type ProductCard = {
   // Set only when the product is on sale: the old price, and how much cheaper the new one is.
   compareAtLabel: string | null;
   discountPercent: number | null;
+  // The ribbons set on the product in Wix (for example "New Arrival"), main ribbon first. Empty when there are none.
+  ribbons: string[];
 };
 
 export type ProductPage = {
@@ -168,7 +170,18 @@ type WixProduct = {
     main?: { image?: { url?: string } };
     itemsInfo?: { items?: { image?: { url?: string } }[] };
   };
+  // Returned by Search Products without asking for a field:
+  // https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/search-products
+  ribbon?: { name?: string } | null;
+  additionalRibbons?: { name?: string }[] | null;
 };
+
+// Ribbon names are free text from the Wix dashboard: drop blanks and repeats, keep the main ribbon first.
+export const ribbonNames = (names: (string | null | undefined)[]): string[] =>
+  names.map((n) => (n ?? "").replace(/\s+/g, " ").trim()).filter((n, i, all) => n !== "" && all.indexOf(n) === i);
+
+const ribbonsOf = (product: WixProduct): string[] =>
+  ribbonNames([product.ribbon?.name, ...(product.additionalRibbons ?? []).map((r) => r?.name)]);
 
 const formatKes = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
@@ -203,6 +216,7 @@ const toCard = (product: WixProduct): ProductCard => ({
   hoverImageUrl: product.media?.itemsInfo?.items?.[1]?.image?.url ?? null,
   priceLabel: priceLabel(product),
   ...saleInfo(product),
+  ribbons: ribbonsOf(product),
 });
 
 // The cheapest and dearest price in the shop, rounded outward, for the price slider. Nothing when the shop cannot be read.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ribbonNames,
   PRODUCTS_SEARCH_URL,
   getPriceBounds,
   buildSearchBody,
@@ -162,7 +163,14 @@ describe("listProducts", () => {
       priceLabel: "KES 3,500",
       compareAtLabel: null,
       discountPercent: null,
+      ribbons: [],
     });
+  });
+
+  it("carries the product's Wix ribbons, main ribbon first", async () => {
+    const product = wixProduct(1, { ribbon: { name: "New Arrival" }, additionalRibbons: [{ name: "Best Seller" }, { name: " New  Arrival " }] });
+    const card = (await listProducts(fakeFetch([product]).fetchLike, {})).items[0];
+    expect(card.ribbons).toEqual(["New Arrival", "Best Seller"]);
   });
 
   it("marks a product on sale when its compare-at price is above its price", async () => {
@@ -328,5 +336,12 @@ describe("getPriceBounds", () => {
     expect(await getPriceBounds(fetchWith([]))).toBeNull();
     expect(await getPriceBounds(fetchWith([priced("500")]))).toBeNull();
     expect(await getPriceBounds(async () => { throw new Error("down"); })).toBeNull();
+  });
+});
+
+describe("ribbonNames", () => {
+  it("drops blanks and repeats and tidies spacing", () => {
+    expect(ribbonNames([null, " Sale ", "", undefined, "Sale", "Best  Seller"])).toEqual(["Sale", "Best Seller"]);
+    expect(ribbonNames([])).toEqual([]);
   });
 });

@@ -43,6 +43,8 @@ export type ProductCard = {
   // Set only when the product is on sale: the old price, and how much cheaper the new one is.
   compareAtLabel: string | null;
   discountPercent: number | null;
+  // The ribbons set on the product in Wix (for example "New Arrival"), main ribbon first. Empty when there are none.
+  ribbons: string[];
 };
 
 export type ProductPage = {
@@ -168,7 +170,24 @@ type WixProduct = {
     main?: { image?: { url?: string } };
     itemsInfo?: { items?: { image?: { url?: string } }[] };
   };
+  // Returned by Search Products without asking for a field:
+  // https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/search-products
+  ribbon?: { name?: string } | null;
+  additionalRibbons?: { name?: string }[] | null;
 };
+
+// Ribbon names are free text from the Wix dashboard: drop blanks and repeats (ignoring capitals), keep the main ribbon first.
+export const ribbonNames = (names: (string | null | undefined)[]): string[] => {
+  const tidy = names.map((n) => (n ?? "").replace(/\s+/g, " ").trim());
+  const keys = tidy.map((n) => n.toLowerCase());
+  return tidy.filter((n, i) => n !== "" && keys.indexOf(keys[i]) === i);
+};
+
+// A ribbon that only says "Sale" adds nothing next to the card's own "Sale n% off" tag.
+export const isSaleRibbon = (name: string): boolean => /^\s*(on\s+)?sale\s*!?\s*$/i.test(name);
+
+const ribbonsOf = (product: WixProduct): string[] =>
+  ribbonNames([product.ribbon?.name, ...(product.additionalRibbons ?? []).map((r) => r?.name)]);
 
 const formatKes = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
@@ -203,6 +222,7 @@ const toCard = (product: WixProduct): ProductCard => ({
   hoverImageUrl: product.media?.itemsInfo?.items?.[1]?.image?.url ?? null,
   priceLabel: priceLabel(product),
   ...saleInfo(product),
+  ribbons: ribbonsOf(product),
 });
 
 // The cheapest and dearest price in the shop, rounded outward, for the price slider. Nothing when the shop cannot be read.
@@ -223,6 +243,25 @@ export const getPriceBounds = async (fetchLike: FetchLike): Promise<Bounds | nul
     return roundBounds(Math.min(...prices), Math.max(...prices));
   } catch {
     return null;
+  }
+};
+
+// The ribbons on one product, read from Catalog V3 by slug. The product page's own data comes from the older V1 query, which
+// carries no additional ribbons. A failed read gives no ribbons, so it can never break the page. Slug is a filterable field:
+// https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/search-products
+export const getProductRibbons = async (fetchLike: FetchLike, slug: string): Promise<string[]> => {
+  try {
+    const response = await fetchLike(PRODUCTS_SEARCH_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ search: { filter: { slug: { $eq: slug } }, cursorPaging: { limit: 1 } } }),
+    });
+    if (!response.ok) return [];
+    const json = await response.json();
+    const product = Array.isArray(json.products) ? (json.products[0] as WixProduct | undefined) : undefined;
+    return product && product.slug === slug ? ribbonsOf(product) : [];
+  } catch {
+    return [];
   }
 };
 

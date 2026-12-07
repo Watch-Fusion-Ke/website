@@ -12,6 +12,7 @@ const card = (extra: Partial<ProductCard> = {}): ProductCard => ({
   priceLabel: "KES 3,500",
   compareAtLabel: null,
   discountPercent: null,
+  ribbons: [],
   ...extra,
 });
 
@@ -83,5 +84,37 @@ describe("ProductCardView", () => {
     const second = encodeURIComponent("https://img/b.jpg");
     expect(render(card())).toContain(second);
     expect(render(card({ hoverImageUrl: null }))).not.toContain(second);
+  });
+});
+
+describe("ProductCardView ribbon", () => {
+  it("shows the main Wix ribbon on the photo", () => {
+    const html = render(card({ ribbons: ["New Arrival", "Best Seller"] }));
+    expect(html).toContain(">New Arrival</span>");
+    expect(html).not.toContain("Best Seller");
+  });
+
+  it("shows no tag row when the product has no ribbon and no sale", () => {
+    expect(render(card())).not.toContain("data-tags");
+  });
+
+  it("puts the sale tag and the ribbon in one wrapping row, sale first, so the ribbon can drop below but never cover it", () => {
+    const html = render(card({ ribbons: ["Christmas Gift"], compareAtLabel: "KES 4,375", discountPercent: 20 }));
+    const row = html.match(/<div data-tags="[^"]*" class="([^"]*)">(.*?)<\/div>/);
+    expect(row).not.toBeNull();
+    expect(row![1]).toContain("flex-wrap");
+    expect(row![1]).toContain("justify-between");
+    expect(row![2].indexOf("Sale 20% off")).toBeLessThan(row![2].indexOf("Christmas Gift"));
+    expect(row![2]).toMatch(/<span title="Christmas Gift" class="[^"]*ml-auto/);
+  });
+
+  it("leaves out a plain Sale ribbon when the sale tag already shows, and uses the next ribbon", () => {
+    const html = render(card({ ribbons: ["Sale", "Christmas Gift"], compareAtLabel: "KES 4,375", discountPercent: 20 }));
+    expect(html).not.toContain(">Sale</span>");
+    expect(html).toContain(">Christmas Gift</span>");
+  });
+
+  it("keeps a Sale ribbon on a card that is not on sale", () => {
+    expect(render(card({ ribbons: ["Sale"] }))).toContain(">Sale</span>");
   });
 });

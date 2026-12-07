@@ -276,7 +276,22 @@ describe("brandOf", () => {
     expect(brandOf("Benyar 5171 Men's Watch, 2 Colours", null)).toBe("Benyar");
   });
 
+  it("keeps the brand when the name says who the watch is for, says wristwatch, or uses a curly apostrophe", () => {
+    expect(brandOf("Casio Steel Band For Men Watch", null)).toBe("Casio");
+    expect(brandOf("Casio Leather Strap Wristwatch", null)).toBe("Casio");
+    expect(brandOf("Curren Silicone Strap Men\u2019s Quartz Watch", null)).toBe("Curren");
+  });
+
+  it("knows Tomi, but not a Tomi gift set", () => {
+    expect(brandOf("Tomi T-080 Men's Watch", null)).toBe("Tomi");
+    expect(brandOf("TOMI Men's Watch Gift Set with 2 Leather Straps", null)).toBeUndefined();
+  });
+
   it("still treats a strap sold on its own as an accessory", () => {
+    expect(brandOf("Naviforce Replacement Strap Fits Casio Watch", null)).toBeUndefined();
+    expect(brandOf("Curren Strap to Watch", null)).toBeUndefined();
+    expect(brandOf("Olevs Spare Straps x2 Watch", null)).toBeUndefined();
+    expect(brandOf("Casio Band with Watch Pins", null)).toBeUndefined();
     expect(brandOf("Curren Watch Strap", null)).toBeUndefined();
     expect(brandOf("Naviforce Silicone Straps for Watch", null)).toBeUndefined();
     expect(brandOf("Casio Strap Watch Gift Box", null)).toBeUndefined();

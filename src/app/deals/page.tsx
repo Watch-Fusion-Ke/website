@@ -13,7 +13,7 @@ export const metadata = {
 
 // Shown under the offers. Waiting for the shop's approval, with the category text (issue #124).
 const DEALS_ABOUT =
-    "Each deal shows the old price crossed out next to the new one, and how much you save. The offers change often, so check back. Delivery in Nairobi takes from 30 minutes to 48 hours depending on your area, and orders from KES 10,000 deliver free.";
+    "Each deal shows the old price crossed out next to the new one, and how much you save. The offers change often, so check back. We deliver in Nairobi the same day, and orders from KES 10,000 deliver free.";
 
 // Lists the products that are really on sale: those with an old price set above the current price in Wix.
 // Nothing here needs updating by hand. Changing a price in Wix changes this page.

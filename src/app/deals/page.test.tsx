@@ -52,6 +52,6 @@ describe("deals page text under the offers", () => {
     const about = html.indexOf("About our deals");
     expect(about).toBeGreaterThan(html.indexOf('data-testid="product-list"'));
     expect(html).toContain("The offers change often, so check back.");
-    expect(html).toContain("from 30 minutes to 48 hours depending on your area");
+    expect(html).toContain("We deliver in Nairobi the same day");
   });
 });

@@ -46,12 +46,13 @@ export const loadCategoryPages = async (fetchLike: FetchLike): Promise<CategoryP
   });
 };
 
-// The shop writes a category's text in Wix as lines: the first is a short lead shown above the products, and any further lines
-// are paragraphs shown under them, so the products stay on a phone's first screen. Wix keeps up to 600 characters of plain text:
+// The shop writes a category's text in Wix as paragraphs split by a blank line: the first is a short lead shown above the products,
+// and any further paragraphs show under them, so the products stay on a phone's first screen. A single line break inside a paragraph
+// is only a wrapped line, so it joins up with a space. Wix keeps up to 600 characters of plain text:
 // https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/categories/query-categories
 export const splitDescription = (text: string): { lead: string; more: string[] } => {
-  const lines = text.split(/\n+/).map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line !== "");
-  return { lead: lines[0] ?? "", more: lines.slice(1) };
+  const paragraphs = text.split(/\n[ \t\r]*\n/).map((part) => part.replace(/\s+/g, " ").trim()).filter((part) => part !== "");
+  return { lead: paragraphs[0] ?? "", more: paragraphs.slice(1) };
 };
 
 export const findCategory = (categories: CategoryPage[], slug: string): CategoryPage | undefined =>
@@ -65,7 +66,7 @@ export const categoryTitle = (category: CategoryPage): string | { absolute: stri
   category.seoTitle ? { absolute: category.seoTitle } : category.name;
 
 export const categoryDescription = (category: CategoryPage): string =>
-  category.seoDescription || category.description || `Shop ${category.name} at Watch Fusion Kenya, with delivery across Nairobi and Kenya.`;
+  category.seoDescription || splitDescription(category.description).lead || `Shop ${category.name} at Watch Fusion Kenya, with delivery across Nairobi and Kenya.`;
 
 // Categories the shop has taken down, and where an old link to each now goes. Google still lists some of these pages, so a visitor who
 // follows one lands somewhere useful, not on "not found". A category the store shows again is shown, not redirected.

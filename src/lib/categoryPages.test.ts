@@ -187,11 +187,23 @@ describe("a page with filters or a search", () => {
 });
 
 describe("a category's text", () => {
-  it("puts the first line above the products and the rest under them", () => {
-    expect(splitDescription("Olevs watches in Nairobi.\n\nOur range is mostly chronographs.\nSecond paragraph.")).toEqual({
+  it("puts the first paragraph above the products and the rest under them", () => {
+    expect(splitDescription("Olevs watches in Nairobi.\n\nOur range is mostly chronographs.\n\nSecond paragraph.")).toEqual({
       lead: "Olevs watches in Nairobi.",
       more: ["Our range is mostly chronographs.", "Second paragraph."],
     });
+  });
+
+  it("treats a single line break as a wrapped line, not a new paragraph", () => {
+    expect(splitDescription("Casio watches for men\nand ladies, delivered in Nairobi.")).toEqual({
+      lead: "Casio watches for men and ladies, delivered in Nairobi.",
+      more: [],
+    });
+  });
+
+  it("gives search engines only the lead when the category has no search description", () => {
+    const category = { id: "1", name: "Olevs", slug: "olevs", description: "Lead.\n\nLong paragraph.", seoTitle: null, seoDescription: null };
+    expect(categoryDescription(category)).toBe("Lead.");
   });
 
   it("keeps a one-line description above the products, as before", () => {
@@ -199,7 +211,7 @@ describe("a category's text", () => {
   });
 
   it("tidies spaces and gives nothing for an empty description", () => {
-    expect(splitDescription("  A   lead \r\n  \n more  ")).toEqual({ lead: "A lead", more: ["more"] });
+    expect(splitDescription("  A   lead \r\n  \r\n more  ")).toEqual({ lead: "A lead", more: ["more"] });
     expect(splitDescription("")).toEqual({ lead: "", more: [] });
   });
 });

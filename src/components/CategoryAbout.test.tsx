@@ -8,6 +8,9 @@ describe("CategoryAbout", () => {
     expect(html).toContain("<h2");
     expect(html).toContain("About our Olevs range");
     expect(html.match(/<p /g)).toHaveLength(2);
+    expect(html).toContain('aria-labelledby="about-our-olevs-range-heading"');
+    expect(html).toContain('<h2 id="about-our-olevs-range-heading"');
+    expect(html).not.toContain("aria-label=");
   });
 
   it("shows nothing when there is no text", () => {

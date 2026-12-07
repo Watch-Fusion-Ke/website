@@ -1,0 +1,105 @@
+# AGENTS.md
+
+## Project
+
+Online shop for Watch Fusion Kenya, a gift-watch retailer in Nairobi. Most customer contact and ordering happens on WhatsApp, and the site supports that (`OrderOnWhatsApp`, `WhatsAppButton`, `whatsappOrder.ts`).
+
+Next.js 14.2.2 (App Router), React 18, TypeScript, Tailwind CSS 3, Zustand, GSAP. It is a headless Wix storefront: products, categories, cart, checkout and members live in the shop's Wix site (Catalog V3), and this repo is only the front end. Production is www.watchfusionkenya.com, served from Vercel.
+
+The repo is `Watch-Fusion-Ke/website`. It was taken over from a previous developer, whose repo is kept as the `upstream` remote and is never pushed to.
+
+Treat anything that could give a shopper a bad experience (broken checkout, wrong prices, failed forms, slow pages) as high priority.
+
+## Commands
+
+- `npm test` (Vitest), `npm run lint`, `npm run typecheck`, `npm run build`. CI runs all four on every PR and on pushes to `main` and `develop`.
+
+## Branch model & deploy
+
+See `docs/branching.md`.
+
+1. Branch from `develop` (`feat/`, `fix/`, `chore/`, `docs/`).
+2. Open a PR into `develop` (as a draft unless told otherwise). Checks must pass. Merge commit.
+3. The owner reviews the `develop` preview, then one release PR `develop` → `main` ships it.
+4. A hotfix goes to `main` through its own PR, then `main` is merged straight back into `develop`.
+
+The shop's GitHub account merges every PR. Agents never merge.
+
+- The preview uses the live store. An order placed on it is a real order.
+- Wix settings (client ID, app ID, featured and new-products category IDs) must exist in both Vercel Preview and Production. A green build does not prove they are set.
+
+## Architecture
+
+- `src/app`: routes. `page.tsx` (home), `shop` (whole shop) and `shop/[category]` (one page per Wix category, `/shop/<slug>`; the old `/shop?cat=<slug>` redirects there for good), `[slug]` (product), `cart`, `deals`, `contact`, `gift-vouchers`, `login`, `profile`, `orders/[id]`, `success`, `return-policy`, `api/*` (contact, delivery, login-check), plus `sitemap.ts` and `robots.ts`.
+- `src/lib/categoryPages.ts` loads categories from the Catalog V3 categories query (it needs `fields: ["DESCRIPTION"]` to return descriptions) and reads each category's SEO title and description. `src/lib/siteMenu.ts` builds the home row and menus from the same categories; Casio's Men and Women pages are named in `BRAND_PAGES`.
+- `src/components/CategoryRow.tsx`: the home category row. On a phone it is a scroll-snap strip, and each entry's place comes from the `--phone-order` CSS variable (`phoneOrder` in `siteMenu.ts`); a computer ignores it.
+- `src/lib/wixClientServer.ts`: server-side Wix client. Reads the visitor `refreshToken` cookie. `src/context/wixContext.tsx`: browser-side Wix client, same cookie.
+- `src/middleware.ts`: issues a Wix visitor token and sets the `refreshToken` cookie (30 days) when none exists. Its `matcher` skips static files and pictures, and a Wix outage must never fail a page.
+- `src/hooks/useCartStore.ts`: Zustand cart state over the Wix current-cart API.
+- Delivery: `src/app/api/delivery/route.ts` and `src/lib/deliveryService.ts` add one custom cart line "Delivery: <area>" using the admin token. Delivery is free from Ksh 10,000 of goods (`FREE_DELIVERY_FROM` in `src/lib/delivery.ts`, summed in whole cents from Cart V2 `pricing.totalPrice`); the cart page and pop-up re-price the fee when the basket crosses that line (`src/lib/feeSync.ts`).
+- Gift vouchers are never created by the site. `/gift-vouchers` collects the request and hands it to WhatsApp; staff issue the card in the Wix dashboard (Gift Card Sales) after payment is confirmed.
+- Checkout hands off to a Wix-hosted page through a redirect session. Return URLs use `SITE_URL` from `src/lib/site.ts`.
+- Remote images are allow-listed in `next.config.mjs`.
+
+## Environment & Secrets
+
+Set in `.env.local` locally and in the Vercel project settings in production. Never commit values. None of these is checked at boot; each is read with a `!` assertion, so a missing value fails at request time, not at startup.
+
+| Variable | Required | Used for | When missing |
+|---|---|---|---|
+| `NEXT_PUBLIC_WIX_CLIENT_ID` | yes | Wix OAuth client for visitor and member sessions (middleware, server, browser) | Wix auth fails with "Failed to fetch tokens from OAuth API: Bad Request, invalid_request". `next build` fails while prerendering `/`. |
+| `NEXT_PUBLIC_WIX_APP_ID` | yes | Catalog app ID sent when adding an item to the cart | Add to cart fails; the error is logged to the console and swallowed. |
+| `FEATURED_PRODUCTS_CATEGORY_ID` | yes | Collection shown under "Customer Favourites" | Home section falls back to a name lookup ("Editor's Picks"); if that also misses, the product list is unfiltered. |
+| `NEW_PRODUCTS_CATEGORY_ID` | yes | Collection shown under "New Products" | The list is unfiltered and shows all products. |
+| `WIX_CLIENT_SECRET` | yes, on Vercel (delivery fee and contact form) | Server-only secret of the project's Wix OAuth client, used with `NEXT_PUBLIC_WIX_CLIENT_ID` for the `client_credentials` grant, so the server can add the delivery fee as a custom cart item. Source: https://dev.wix.com/docs/go-headless/authentication/admin/make-admin-api-calls-with-client-credentials | The delivery-fee step stays switched off and no fee is added to the cart. Never prefix with `NEXT_PUBLIC_`, never log it, never commit it. |
+
+`NEXT_PUBLIC_*` values are inlined into the browser bundle by design. The Wix client ID is a public identifier, not a secret.
+
+## Enforced conventions (tests fail if broken)
+
+- Brand palette is navy and gold. No pink, purple, rose, fuchsia or the template's `lama` colours (`src/noPink.test.ts`). Red is allowed only for errors and remove actions.
+- No emoji in source, SVG, JSON or `public` files. Use drawn icons from `src/components/icons.tsx` / `NavIcons.tsx` (`src/noEmoji.test.ts`). ©, ® and ™ are allowed.
+- One listing page for all categories: `/shop` and `/shop/<category>`. `/list` redirects permanently to `/shop`; do not add `src/app/list` (`src/oneCategoryPage.test.ts`).
+- Server-only code stays server-only (`src/lib/serverOnly.test.ts`).
+- Each lib and component has a co-located `*.test.ts(x)`. Add or update tests with every behaviour change.
+
+## Audience
+
+- Shoppers are mostly on mobile, often on limited or unstable bandwidth in Kenya. Keep pages light: optimise images, avoid heavy client-side JS and new animation libraries, keep fallbacks for failed requests.
+- Prices and delivery are in KES. Delivery rates and fees live in `src/lib/delivery*.ts` and `feeSync.ts`.
+
+## Working rules
+
+- Prefer simple, reliable solutions over clever ones.
+- Do not make design or visual changes that were not asked for. If a request implies one, say so in the PR.
+- Keep PR summaries short enough for a non-technical owner: what changed, what to look at on the preview, anything to check.
+- The repo is public. No personal names of the owner, staff or customers in code, commits, PRs or product text; say "the shop" or "the owner".
+- New Wix products are created hidden. The owner publishes them.
+
+## Wix changes need a doc first
+
+Before any change that touches Wix (API, SDK, domain, DNS, email, checkout, catalog), read the matching Wix doc and cite its URL in the plan or PR. Check the site's Stores catalog version first: the live store is V3, and parts of the code use V1 modules.
+
+## Design
+
+No design-system document exists in this repo yet. Brand values: navy `#1E2235`, gold `#FFC516`, off-white `#FAF7F0`. Text is Jost; section titles are Cormorant Garamond. The original logo is never recoloured or redrawn.
+
+Do not put the light gold on white as text: it fails contrast (about 2 to 1). Use navy, which the dark theme turns light by itself. Do not use a plain `bg-white` class on something that must stay clear in the dark theme: the dark theme turns it into a grey box.
+
+## Read Before Touching This
+
+### Install with `--ignore-scripts`
+
+This is third-party code taken over from another developer. Install with `npm ci --ignore-scripts` and review `package.json` changes before running a build.
+
+### Wix packages are unpinned
+
+`@wix/sdk`, `@wix/stores`, `@wix/ecom` and `@wix/redirects` are set to `latest` in `package.json`. The lockfile pins what is installed, so a lockfile change can change SDK behaviour with no code change. Do not run `npm update` or regenerate the lockfile casually.
+
+### Errors from Wix queries are swallowed
+
+`ProductList` catches and ignores a failed category lookup, and the cart store logs and drops errors. A broken Wix connection can look like an empty page rather than an error. Check server logs, not just the rendered page.
+
+### Next.js upgrade is pending
+
+`npm audit` reports known vulnerabilities in Next.js 14.2.2 and its tree. Upgrading Next is its own change, not part of an unrelated fix.

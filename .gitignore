@@ -40,3 +40,6 @@ next-env.d.ts
 /.idea/
 /.claude/settings.json
 /.claude/settings.local.json
+
+# personal agent notes
+CLAUDE.local.md

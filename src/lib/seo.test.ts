@@ -6,6 +6,9 @@ import {
   organizationJsonLd,
   plainText,
   productJsonLd,
+  RETURN_POLICY,
+  NO_RETURN_POLICY,
+  hasRealFlowers,
   pageShare,
   productMetadata,
   summarise,
@@ -264,6 +267,43 @@ describe("brandOf", () => {
     expect(brandOf("Naviforce Leather Strap", null)).toBeUndefined();
   });
 
+  it("keeps the brand of a watch named after its strap", () => {
+    expect(brandOf("Reward RD632829M Men's Ultra Slim Silicone Strap Watch", null)).toBe("Reward");
+    expect(brandOf("Reward RD831509M Men's Silicone Strap Watch, 3 Colours", null)).toBe("Reward");
+    expect(brandOf("Curren 8442 Men's Rubber and Silicone Strap Watch", null)).toBe("Curren");
+    expect(brandOf("Curren 8442 Men's Rubber Strap Watch", null)).toBe("Curren");
+    expect(brandOf("Curren 8438 Men's Silicone Strap Watch", null)).toBe("Curren");
+    expect(brandOf("Olevs 5568 Steel Band Watches", null)).toBe("Olevs");
+    expect(brandOf("Poedagar 9898 Men's Leather Strap Date Watch", null)).toBe("Poedagar");
+    expect(brandOf("Casio MTP-1381L-1AV Black Dial Leather Strap Men's Day-Date Watch", null)).toBe("Casio");
+    expect(brandOf("Benyar 5171 Men's Watch, 2 Colours", null)).toBe("Benyar");
+  });
+
+  it("keeps the brand when the name says who the watch is for, says wristwatch, or uses a curly apostrophe", () => {
+    expect(brandOf("Casio Steel Band For Men Watch", null)).toBe("Casio");
+    expect(brandOf("Casio Leather Strap Wristwatch", null)).toBe("Casio");
+    expect(brandOf("Curren Silicone Strap Men\u2019s Quartz Watch", null)).toBe("Curren");
+  });
+
+  it("knows Tomi, but not a Tomi gift set", () => {
+    expect(brandOf("Tomi T-080 Men's Watch", null)).toBe("Tomi");
+    expect(brandOf("TOMI Men's Watch Gift Set with 2 Leather Straps", null)).toBeUndefined();
+  });
+
+  it("still treats a strap sold on its own as an accessory", () => {
+    expect(brandOf("Naviforce Replacement Strap Fits Casio Watch", null)).toBeUndefined();
+    expect(brandOf("Curren Strap to Watch", null)).toBeUndefined();
+    expect(brandOf("Olevs Spare Straps x2 Watch", null)).toBeUndefined();
+    expect(brandOf("Casio Band with Watch Pins", null)).toBeUndefined();
+    expect(brandOf("Curren Watch Strap", null)).toBeUndefined();
+    expect(brandOf("Naviforce Silicone Straps for Watch", null)).toBeUndefined();
+    expect(brandOf("Casio Strap Watch Gift Box", null)).toBeUndefined();
+  });
+
+  it("knows Wwoor", () => {
+    expect(brandOf("Wwoor 8858 Men's Square Dial Watch", null)).toBe("Wwoor");
+  });
+
   it("copes with odd spacing and a dash after the brand", () => {
     expect(brandOf("Casio\u00a0MTP-1374D", null)).toBe("Casio");
     expect(brandOf("Casio\tMTP", null)).toBe("Casio");
@@ -353,5 +393,54 @@ describe("jsonLdScript", () => {
     const out = jsonLdScript({ name: "</script><script>alert(1)</script>" });
     expect(out).not.toContain("</script>");
     expect(JSON.parse(out).name).toBe("</script><script>alert(1)</script>");
+  });
+});
+
+describe("return policy in the product data", () => {
+  const base = { slug: "x", description: "", imageUrl: null, sku: null, brand: null, inStock: true, seoTags: [] };
+  type Offer = { hasMerchantReturnPolicy?: unknown };
+  const offerOf = (name: string, price: number | null = 6000) => (productJsonLd({ ...base, name, price }) as { offers?: Offer }).offers;
+
+  it("matches the returns page: 48-hour exchange in Kenya, no money back, in store or by delivery at the shopper's cost", () => {
+    expect(RETURN_POLICY).toEqual({
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "KE",
+      returnPolicyCountry: "KE",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 2,
+      returnMethod: ["https://schema.org/ReturnInStore", "https://schema.org/ReturnByMail"],
+      returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+      refundType: "https://schema.org/ExchangeRefund",
+      itemCondition: "https://schema.org/NewCondition",
+      merchantReturnLink: `${SITE_URL}/return-policy`,
+    });
+  });
+
+  it("never names a return fee amount, which Google forbids when the shopper pays", () => {
+    expect(RETURN_POLICY).not.toHaveProperty("returnShippingFeesAmount");
+  });
+
+  it("is on the offer of watches and gifts alike", () => {
+    for (const name of ["Casio MTP-V006L-1B Black Dial Leather Strap Men's Watch", "Executive Gift Box", "Pearl Necklace"]) {
+      expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(RETURN_POLICY);
+    }
+  });
+
+  it("says a flower box or a gift with real roses cannot be returned", () => {
+    for (const name of ["LOVE Gift Box with Six Roses and Jewellery Slot", "Necklace Set and LOVE Rose Gift Box Bundle", "Christmas Flower Box"]) {
+      expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(NO_RETURN_POLICY);
+    }
+    expect(NO_RETURN_POLICY.returnPolicyCategory).toBe("https://schema.org/MerchantReturnNotPermitted");
+  });
+
+  it("does not mistake rose gold for flowers", () => {
+    for (const name of ["Poedagar 719 Rose Gold Faceted Dial Ladies' Watch", "Naviforce NF5042 Ladies' Watch, Gold or Rose-Gold", "Poedagar 312 Rosegold Ladies' Watch"]) {
+      expect(hasRealFlowers(name)).toBe(false);
+      expect(offerOf(name)?.hasMerchantReturnPolicy).toBe(RETURN_POLICY);
+    }
+  });
+
+  it("has nowhere to go when the product has no price, and so no offer", () => {
+    expect(offerOf("Pearl Necklace", null)).toBeUndefined();
   });
 });

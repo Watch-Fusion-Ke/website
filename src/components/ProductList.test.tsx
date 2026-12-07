@@ -17,7 +17,7 @@ vi.mock("next/navigation", () => ({
 
 import ProductList from "@/components/ProductList";
 
-const card = { id: "1", slug: "a", name: "A", imageUrl: null, hoverImageUrl: null, priceLabel: "KES 1", compareAtLabel: null, discountPercent: null };
+const card = { id: "1", slug: "a", name: "A", imageUrl: null, hoverImageUrl: null, priceLabel: "KES 1", compareAtLabel: null, discountPercent: null, ribbons: [] };
 const render = async (props: Record<string, unknown>) =>
   renderToStaticMarkup(await ProductList({ categoryId: "", ...props }));
 

@@ -1,13 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ProductCard } from "@/lib/storeProducts";
+import { isSaleRibbon, type ProductCard } from "@/lib/storeProducts";
+import RibbonTag from "@/components/RibbonTag";
 
 const SIZES = "(max-width: 1023px) 50vw, 25vw";
 
 // One product in a grid: photo, name over two lines, the price on its own line, one button.
 // A sale shows the old price struck through, the new price in navy and a gold tag with the percent off.
+// The product's main Wix ribbon sits in the opposite corner. Both share one row that wraps, so on a narrow card the ribbon drops
+// below the sale tag instead of covering it. A ribbon that only says "Sale" is left out when the sale tag already shows.
 const ProductCardView = ({ product }: { product: ProductCard }) => {
     const onSale = product.compareAtLabel !== null && product.discountPercent !== null;
+    const ribbon = (product.ribbons ?? []).find((name) => !(onSale && isSaleRibbon(name)));
 
     return (
         <Link href={"/" + product.slug} className="group flex flex-col gap-3">
@@ -28,10 +32,15 @@ const ProductCardView = ({ product }: { product: ProductCard }) => {
                         className="absolute object-cover rounded-md"
                     />
                 )}
-                {onSale && (
-                    <span className="absolute top-2 left-2 z-20 rounded bg-brand-gold px-2 py-0.5 text-xs font-bold text-brand-navy">
-                        Sale {product.discountPercent}% off
-                    </span>
+                {(onSale || ribbon) && (
+                    <div data-tags className="absolute inset-x-2 top-2 z-20 flex flex-wrap items-start justify-between gap-1">
+                        {onSale && (
+                            <span className="shrink-0 rounded bg-brand-gold px-2 py-0.5 text-xs font-bold text-brand-navy">
+                                Sale {product.discountPercent}% off
+                            </span>
+                        )}
+                        {ribbon && <RibbonTag name={ribbon} className="ml-auto" />}
+                    </div>
                 )}
             </div>
             <h3 className="font-medium leading-snug line-clamp-2 min-h-[2.75rem]">{product.name}</h3>

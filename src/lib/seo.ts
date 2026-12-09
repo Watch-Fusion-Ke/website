@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import type { products } from "@wix/stores";
+import { decodeHTMLStrict } from "entities";
+import { openingProductPrice } from "@/lib/productPrice";
 import { ADDRESS_LINES, EMAIL, INSTAGRAM_URL, TIKTOK_URL, WHATSAPP_NUMBER } from "@/lib/contact";
 import { seoOf, type SeoTag } from "@/lib/categoryPages";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -6,18 +9,11 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 // Search results and link previews share the same copy. The four reviewed product quick wins below take priority;
 // other products keep the shop's SEO wording from Wix, then fall back to their own descriptions.
 
-// The named entities an editor is likely to produce. Numbers (&#8217; and &#x2019;) are read separately.
-const NAMED: Record<string, string> = {
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
-  rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…",
-  deg: "°", pound: "£", times: "×", reg: "®", copy: "©", trade: "™",
-};
-
 const decodeEntities = (text: string): string =>
-  text.replace(/&(?:#(\d{1,6})|#x([0-9a-f]{1,6})|([a-z]{2,8}));/gi, (whole, dec, hex, name) => {
-    if (name) return NAMED[String(name).toLowerCase()] ?? whole;
+  text.replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z][a-z0-9]{1,31}));/gi, (whole, dec, hex, name) => {
+    if (name) return decodeHTMLStrict(whole);
     const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
-    return code > 0 && code <= 0xffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCharCode(code) : whole;
+    return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : whole;
   });
 
 // The words of a piece of HTML as one line of plain text. Paragraphs, list items and line breaks become spaces, so words never run together.
@@ -57,6 +53,23 @@ export type ProductSeo = {
   brand?: string | null;
   price?: number | null;
   inStock?: boolean;
+};
+
+// Shared by product metadata, JSON-LD and the Merchant feed, including the opening price before options are chosen.
+export const productSeoOf = (product: products.Product, slug = product.slug ?? ""): ProductSeo => {
+  const openingPrice = openingProductPrice(product);
+  return {
+    name: product.name ?? "",
+    slug,
+    description: product.description,
+    seoTags: product.seoData?.tags as SeoTag[] | undefined,
+    imageUrl: product.media?.mainMedia?.image?.url ?? null,
+    imageUrls: (product.media?.items ?? []).flatMap((item) => item?.image?.url ? [item.image.url] : []),
+    sku: product.sku,
+    brand: product.brand,
+    price: openingPrice.discountedPrice || openingPrice.price || null,
+    inStock: Boolean(product.stock?.inStock),
+  };
 };
 
 // The brands the shop sells. Many products have no brand entered in the store, but their names start with it.
@@ -159,7 +172,7 @@ export const productMetadata = (p: ProductSeo): Metadata => {
   };
 };
 
-export const productJsonLd = (p: ProductSeo): object => {
+export const productJsonLd = (p: ProductSeo) => {
   const brand = brandOf(p.name, p.brand);
   return {
     "@context": "https://schema.org",

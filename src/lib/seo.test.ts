@@ -6,6 +6,7 @@ import {
   organizationJsonLd,
   plainText,
   productJsonLd,
+  productSeoOf,
   RETURN_POLICY,
   NO_RETURN_POLICY,
   hasRealFlowers,
@@ -19,6 +20,26 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const html =
   "<p>An analogue quartz men's watch with a black dial, a leather band and a day and date display.</p><p>Key features</p><ul><li>Water resistant</li><li>Day and date display</li></ul><p>Specifications</p><ul><li>Case size: 45.1 x 38 x 9.4 mm</li></ul>";
+
+describe("shared product SEO mapping", () => {
+  it("preserves the page's Wix SEO tags, opening price, stock, brand and gallery", () => {
+    const tags = [{ type: "meta", props: { name: "description", content: "The shop's own description" } }];
+    const seo = productSeoOf({
+      name: "Casio Watch", slug: "casio-watch", description: html, seoData: { tags },
+      price: { price: 3500, discountedPrice: 3000 }, stock: { inStock: false },
+      sku: "watch-sku", brand: "Casio", media: {
+        mainMedia: { image: { url: "https://images.example/main.jpg" } },
+        items: [{ image: { url: "https://images.example/gallery.jpg" } }],
+      },
+    });
+    expect(seo).toMatchObject({ name: "Casio Watch", slug: "casio-watch", description: html, seoTags: tags,
+      price: 3000, inStock: false, sku: "watch-sku", brand: "Casio",
+      imageUrl: "https://images.example/main.jpg", imageUrls: ["https://images.example/gallery.jpg"],
+    });
+    expect(productMetadata(seo).description).toBe("The shop's own description");
+    expect(productJsonLd(seo).offers?.availability).toBe("https://schema.org/OutOfStock");
+  });
+});
 
 describe("the shop's name", () => {
   it("is written one way, Watch Fusion Kenya", () => {

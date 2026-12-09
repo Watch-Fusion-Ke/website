@@ -12,6 +12,7 @@ import { breadcrumbJsonLd, jsonLdScript, productJsonLd, productMetadata, product
 import { SITE_URL } from "@/lib/site";
 import RibbonTag from "@/components/RibbonTag";
 import { getProductRibbons, ribbonNames } from "@/lib/storeProducts";
+import { openingProductPrice } from "@/lib/productPrice";
 
 type Props = {
     params: { slug: string };
@@ -42,6 +43,7 @@ const SinglePage = async ({ params }: Props) => {
     }
 
     const hasProductOptions = Boolean(product.productOptions && product.productOptions.length > 0);
+    const openingPrice = openingProductPrice(product);
     // Wix ribbons set on the product, such as "New Arrival": all of them from Catalog V3, or the main one from the V1 data if that read fails.
     const wixClient = await wixClientServer();
     const v3Ribbons = await getProductRibbons((url, init) => wixClient.fetchWithAuth(url, init), slug);
@@ -79,15 +81,15 @@ const SinglePage = async ({ params }: Props) => {
 
                 {/* Price */}
                 {!hasProductOptions &&
-                    (product.price?.price === product.price?.discountedPrice ? (
-                        <h2 className="font-semibold text-3xl">KES {product.price?.price}</h2>
+                    (openingPrice.price === openingPrice.discountedPrice ? (
+                        <h2 className="font-semibold text-3xl">KES {openingPrice.price}</h2>
                     ) : (
                         <div className="flex items-center gap-4">
                             <h3 className="text-xl text-gray-500 line-through">
-                                KES {product.price?.price}
+                                KES {openingPrice.price}
                             </h3>
                             <h2 className="font-semibold text-3xl text-brand-navy">
-                                KES {product.price?.discountedPrice}
+                                KES {openingPrice.discountedPrice}
                             </h2>
                         </div>
                     ))}
@@ -101,8 +103,8 @@ const SinglePage = async ({ params }: Props) => {
                         variants={product.variants}
                         productOptions={product.productOptions!}
                         productName={product.name ?? "this product"}
-                        productPrice={product.price?.price}
-                        productDiscountedPrice={product.price?.discountedPrice}
+                        productPrice={openingPrice.price}
+                        productDiscountedPrice={openingPrice.discountedPrice}
                         productUrl={`${SITE_URL}/${slug}`}
                     />
                 ) : (
@@ -116,7 +118,7 @@ const SinglePage = async ({ params }: Props) => {
                         />
                         <OrderOnWhatsApp
                             name={product.name ?? "this product"}
-                            price={product.price?.discountedPrice ?? product.price?.price ?? undefined}
+                            price={openingPrice.discountedPrice}
                             url={`${SITE_URL}/${slug}`}
                         />
                     </div>

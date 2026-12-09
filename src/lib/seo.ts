@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { products } from "@wix/stores";
 import { decodeHTMLStrict } from "entities";
+import { openingProductPrice } from "@/lib/productPrice";
 import { ADDRESS_LINES, EMAIL, INSTAGRAM_URL, TIKTOK_URL, WHATSAPP_NUMBER } from "@/lib/contact";
 import { seoOf, type SeoTag } from "@/lib/categoryPages";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -55,18 +56,21 @@ export type ProductSeo = {
 };
 
 // Shared by product metadata, JSON-LD and the Merchant feed, including the opening price before options are chosen.
-export const productSeoOf = (product: products.Product, slug = product.slug ?? ""): ProductSeo => ({
-  name: product.name ?? "",
-  slug,
-  description: product.description,
-  seoTags: product.seoData?.tags as SeoTag[] | undefined,
-  imageUrl: product.media?.mainMedia?.image?.url ?? null,
-  imageUrls: (product.media?.items ?? []).flatMap((item) => item?.image?.url ? [item.image.url] : []),
-  sku: product.sku,
-  brand: product.brand,
-  price: product.price?.discountedPrice || product.price?.price || null,
-  inStock: Boolean(product.stock?.inStock),
-});
+export const productSeoOf = (product: products.Product, slug = product.slug ?? ""): ProductSeo => {
+  const openingPrice = openingProductPrice(product);
+  return {
+    name: product.name ?? "",
+    slug,
+    description: product.description,
+    seoTags: product.seoData?.tags as SeoTag[] | undefined,
+    imageUrl: product.media?.mainMedia?.image?.url ?? null,
+    imageUrls: (product.media?.items ?? []).flatMap((item) => item?.image?.url ? [item.image.url] : []),
+    sku: product.sku,
+    brand: product.brand,
+    price: openingPrice.discountedPrice || openingPrice.price || null,
+    inStock: Boolean(product.stock?.inStock),
+  };
+};
 
 // The brands the shop sells. Many products have no brand entered in the store, but their names start with it.
 const BRANDS = ["Casio", "Naviforce", "Curren", "Poedagar", "Olevs", "Hannah Martin", "Reward", "Crrju", "Wwoor", "Benyar", "Tomi"];

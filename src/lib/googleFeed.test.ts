@@ -40,7 +40,9 @@ describe("Merchant feed items", () => {
   });
 
   it.each([undefined, 3500, 4000, 0, -1, NaN])("omits sale price when discounted price is %s", (discountedPrice) => {
-    expect(googleFeedItem(product({ price: { price: 3500, discountedPrice } }))).not.toContain("g:sale_price");
+    const p = product({ price: { price: 3500, discountedPrice } });
+    expect(googleFeedItem(p)).not.toContain("g:sale_price");
+    expect(productJsonLd(productSeoOf(p)).offers?.price).toBe(3500);
   });
 
   it("keeps full price and lower sale price in KES with two decimal places", () => {
@@ -77,6 +79,22 @@ describe("Merchant feed items", () => {
     expect(value(item, "price")).toBe("3500.00 KES");
     expect(value(item, "availability")).toBe("in_stock");
     expect(item).not.toContain("item_group_id");
+  });
+
+  it("agrees with the page and JSON-LD when the cheapest option differs from the base price", () => {
+    const p = product({ price: { price: 9000, discountedPrice: 8000 }, productOptions: [{ name: "Set" }], variants: [
+      { variant: { priceData: { price: 5000, discountedPrice: 4000 } } },
+      { variant: { priceData: { price: 3500, discountedPrice: 3000 } } },
+    ] });
+    const item = googleFeedItem(p)!;
+    expect(value(item, "price")).toBe("3500.00 KES");
+    expect(value(item, "sale_price")).toBe("3000.00 KES");
+    expect(productJsonLd(productSeoOf(p)).offers?.price).toBe(3000);
+  });
+
+  it.each(["<p><br></p>", "   "])("uses the page fallback for an empty description: %s", (description) => {
+    const p = product({ description });
+    expect(value(googleFeedItem(p)!, "description")).toBe(productJsonLd(productSeoOf(p)).description);
   });
 
   it("keeps up to ten additional HTTPS images, removes duplicates and agrees with JSON-LD's gallery", () => {

@@ -2,6 +2,7 @@ import type { products } from "@wix/stores";
 import { ALL_PRODUCTS_SLUG, type CategoryPage } from "@/lib/categoryPages";
 import { plainText, productJsonLd, productSeoOf } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { openingProductPrice } from "@/lib/productPrice";
 
 // Watch Fusion's catalogue: Apparel & Accessories > Jewelry > Watches.
 export const GOOGLE_PRODUCT_CATEGORY = "201";
@@ -12,7 +13,7 @@ const xml = (value: string) => value
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const tag = (name: string, value: string) => `<${name}>${xml(value)}</${name}>`;
-const limitedText = (value: string, max: number) => Array.from(plainText(value)).slice(0, max).join("");
+const limitedText = (value: string, max: number) => Array.from(value).slice(0, max).join("");
 const httpsImage = (value: string) => {
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 };
@@ -20,17 +21,18 @@ const httpsImage = (value: string) => {
 export function googleFeedItem(product: products.Product, categories: CategoryPage[] = []): string | null {
   if (!product._id || !product.slug || product.visible === false) return null;
   const data = productJsonLd(productSeoOf(product));
-  const price = product.price?.price;
+  const openingPrice = openingProductPrice(product);
+  const price = openingPrice.price;
   if (price == null || !Number.isFinite(price) || price <= 0 || !data.offers) return null;
   const images = Array.from(new Set(data.image ?? [])).filter(httpsImage).slice(0, 11);
   if (!images.length) return null;
-  const discounted = product.price?.discountedPrice;
+  const discounted = openingPrice.discountedPrice;
   const sale = discounted != null && Number.isFinite(discounted) && discounted > 0 && discounted < price;
   const productTypes = categories.filter((category) => category.slug !== ALL_PRODUCTS_SLUG && product.collectionIds?.includes(category.id));
   return `<item>\n${[
     tag("g:id", product._id),
-    tag("g:title", limitedText(data.name, 150)),
-    tag("g:description", limitedText(product.description || data.description, 5000)),
+    tag("g:title", limitedText(plainText(data.name), 150)),
+    tag("g:description", limitedText(plainText(product.description) || plainText(data.description), 5000)),
     tag("g:link", data.url),
     tag("g:image_link", images[0]),
     ...images.slice(1).map((url) => tag("g:additional_image_link", url)),

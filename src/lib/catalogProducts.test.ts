@@ -6,11 +6,13 @@ type Page = { items: { slug: string; visible?: boolean }[]; hasNext: () => boole
 describe("shared sitemap/feed product paging", () => {
   it("reads every page, skips missing slugs and hidden products, and deduplicates canonical URLs", async () => {
     const next = vi.fn(async (): Promise<Page> => ({ items: [{ slug: "b" }, { slug: "a" }], hasNext: () => false, next }));
-    const limit = vi.fn(() => ({ find: async () => ({
+    const find = vi.fn(async () => ({
       items: [{ slug: "a" }, { slug: "" }, { slug: "hidden", visible: false }], hasNext: () => true, next,
-    }) }));
+    }));
+    const limit = vi.fn(() => ({ find }));
     expect(await loadCatalogProducts({ queryProducts: () => ({ limit }) })).toEqual([{ slug: "a" }, { slug: "b" }]);
     expect(limit).toHaveBeenCalledWith(100);
+    expect(find).toHaveBeenCalledWith();
     expect(next).toHaveBeenCalledTimes(1);
   });
 

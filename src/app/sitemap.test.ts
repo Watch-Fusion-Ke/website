@@ -90,6 +90,10 @@ describe("sitemap", () => {
     expect(urls.filter((u) => u === `${SITE_URL}/a`)).toHaveLength(1);
   });
 
+  it("keeps the Merchant feed out of the sitemap", async () => {
+    expect((await sitemap()).map((entry) => entry.url)).not.toContain(`${SITE_URL}/google-feed.xml`);
+  });
+
   it("lists a page for each category the store shows, at its own address", async () => {
     state.categories = [
       { id: "1", name: "Gift Packages", slug: "gift-packages" },
@@ -121,6 +125,13 @@ describe("sitemap", () => {
 });
 
 describe("robots", () => {
+  it("allows crawlers to fetch the Merchant feed", () => {
+    const result = robots();
+    const rule = Array.isArray(result.rules) ? result.rules[0] : result.rules;
+    expect(rule.allow).toBe("/");
+    const disallowed = Array.isArray(rule.disallow) ? rule.disallow : [rule.disallow];
+    expect(disallowed.some((path) => path && "/google-feed.xml".startsWith(path))).toBe(false);
+  });
   it("points to the sitemap on the www address and keeps private pages out", () => {
     const result = robots();
     expect(result.sitemap).toBe(`${SITE_URL}/sitemap.xml`);

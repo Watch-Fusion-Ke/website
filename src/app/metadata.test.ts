@@ -91,7 +91,8 @@ describe("structured data", () => {
     expect(page).toContain("breadcrumbJsonLd");
     expect(page).toContain("jsonLdScript");
     expect(page).not.toMatch(/replace\(\/<\[\^>\]\*>\/g/);
-    expect(page).toContain("seoData");
+    expect(page).toContain("productSeoOf(product, slug)");
+    expect(read("src/lib/seo.ts")).toContain("product.seoData?.tags");
   });
 
   it("gives the Shop, Deals and Contact pages their own address in link previews, not the home page's", () => {

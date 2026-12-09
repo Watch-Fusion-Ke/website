@@ -8,8 +8,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import DOMPurify from "isomorphic-dompurify";
 import { Metadata } from "next";
-import { breadcrumbJsonLd, jsonLdScript, productJsonLd, productMetadata } from "@/lib/seo";
-import type { SeoTag } from "@/lib/categoryPages";
+import { breadcrumbJsonLd, jsonLdScript, productJsonLd, productMetadata, productSeoOf } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import RibbonTag from "@/components/RibbonTag";
 import { getProductRibbons, ribbonNames } from "@/lib/storeProducts";
@@ -20,22 +19,6 @@ type Props = {
 
 // Product search metadata and link previews share src/lib/seo.ts: reviewed copy for the four November quick wins,
 // otherwise the shop's SEO wording from Wix or a clean description made from the product's own text.
-const seoOf = (product: Awaited<ReturnType<typeof findProduct>>, slug: string) => {
-    const photos = (product?.media?.items ?? []).flatMap((item) => (item?.image?.url ? [item.image.url] : []));
-    return {
-        name: product?.name ?? "",
-        slug,
-        description: product?.description,
-        seoTags: product?.seoData?.tags as SeoTag[] | undefined,
-        imageUrl: product?.media?.mainMedia?.image?.url ?? null,
-        imageUrls: photos,
-        sku: product?.sku,
-        brand: product?.brand,
-        price: product?.price?.discountedPrice || product?.price?.price || null,
-        inStock: Boolean(product?.stock?.inStock),
-    };
-};
-
 const findProduct = async (slug: string) => {
     const wixClient = await wixClientServer();
     const products = await wixClient.products.queryProducts().eq("slug", slug).find();
@@ -46,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = params;
     const product = await findProduct(slug);
     if (!product) return { title: "Product Not Found" };
-    return productMetadata(seoOf(product, slug));
+    return productMetadata(productSeoOf(product, slug));
 }
 
 const SinglePage = async ({ params }: Props) => {
@@ -67,7 +50,7 @@ const SinglePage = async ({ params }: Props) => {
     return (
         <div className="px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64 relative flex flex-col lg:flex-row gap-6 lg:gap-16 py-4 lg:py-8">
             {/* What search engines are told about the product, and where it sits in the shop */}
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd(seoOf(product, slug))) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd(productSeoOf(product, slug))) }} />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{

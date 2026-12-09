@@ -1,5 +1,7 @@
 import { pageShare } from "@/lib/seo";
 import ProductList from "@/components/ProductList";
+import CategoryAbout from "@/components/CategoryAbout";
+import { FREE_DELIVERY_FROM } from "@/lib/delivery";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -9,6 +11,9 @@ export const metadata = {
     alternates: { canonical: "/deals" },
     openGraph: pageShare("/deals"),
 };
+
+// Shown under the offers, approved by the shop (issue #124). It reads true when nothing is on offer too.
+const DEALS_ABOUT = `When an item is on offer, its old price shows crossed out next to the new one, with how much you save. The offers change often, so check back. We deliver in Nairobi the same day, and orders from KES ${FREE_DELIVERY_FROM.toLocaleString("en-US")} deliver free.`;
 
 // Lists the products that are really on sale: those with an old price set above the current price in Wix.
 // Nothing here needs updating by hand. Changing a price in Wix changes this page.
@@ -48,6 +53,8 @@ export default async function DealsPage({
                     />
                 </Suspense>
             </section>
+
+            <CategoryAbout heading="About our deals" paragraphs={[DEALS_ABOUT]} />
         </div>
     );
 }

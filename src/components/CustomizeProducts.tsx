@@ -4,17 +4,7 @@ import { products } from "@wix/stores";
 import { useState } from "react";
 import Add from "./Add";
 import OrderOnWhatsApp from "./OrderOnWhatsApp";
-
-type VariantPrice = { price: number; discountedPrice: number };
-
-const priceOfVariant = (variant: products.Variant): VariantPrice | undefined => {
-    const priceData = variant.variant?.convertedPriceData ?? variant.variant?.priceData;
-    if (typeof priceData?.price !== "number") return undefined;
-    return {
-        price: priceData.price,
-        discountedPrice: priceData.discountedPrice ?? priceData.price,
-    };
-};
+import { openingProductPrice, priceOfVariant, type VariantPrice } from "@/lib/productPrice";
 
 const formatVariantPrice = (price: number) =>
     new Intl.NumberFormat("en-KE", { maximumFractionDigits: 2 }).format(price);
@@ -68,12 +58,12 @@ const CustomizeProducts = ({
     const hasDifferentPrices = new Set(
         variantPrices.map(({ price, discountedPrice }) => `${price}:${discountedPrice}`)
     ).size > 1;
-    const lowestVariantPrice = variantPrices.reduce<number | undefined>(
-        (lowest, price) => Math.min(lowest ?? price.discountedPrice, price.discountedPrice),
-        undefined
-    );
-    const fallbackPrice = productPrice ?? undefined;
-    const fallbackDiscountedPrice = productDiscountedPrice ?? fallbackPrice;
+    const openingPrice = openingProductPrice({ price: { price: productPrice ?? undefined,
+        discountedPrice: productDiscountedPrice ?? undefined }, variants, productOptions });
+    const fallback = openingProductPrice({ price: { price: productPrice ?? undefined,
+        discountedPrice: productDiscountedPrice ?? undefined } });
+    const fallbackPrice = fallback.price;
+    const fallbackDiscountedPrice = fallback.discountedPrice;
     const whatsappPrice = selectedVariantPrice?.discountedPrice ?? fallbackDiscountedPrice;
     const missingOptions = productOptions.filter(
         (option) => option.name && selectedOptions[option.name] === undefined
@@ -110,7 +100,7 @@ const CustomizeProducts = ({
         <div className="flex flex-col gap-6">
             {hasDifferentPrices && !selectedVariantPrice ? (
                 <h2 className="font-semibold text-3xl">
-                    From KES {formatVariantPrice(lowestVariantPrice ?? fallbackDiscountedPrice ?? 0)}
+                    From KES {formatVariantPrice(openingPrice.discountedPrice ?? fallbackDiscountedPrice ?? 0)}
                 </h2>
             ) : hasDifferentPrices && selectedVariantPrice ? (
                 selectedVariantPrice.price === selectedVariantPrice.discountedPrice ? (

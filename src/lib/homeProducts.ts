@@ -3,7 +3,7 @@ import { listProducts, type FetchLike, type ProductCard } from "@/lib/storeProdu
 
 export type HomeSection = { title: string; href: string; linkText: string; items: ProductCard[]; failed?: boolean };
 
-export async function loadHomeProducts(fetchLike: FetchLike): Promise<HomeSection[]> {
+export async function loadHomeProducts(fetchLike: FetchLike, featuredCategoryId?: string): Promise<HomeSection[]> {
   const sections: HomeSection[] = [];
   const shown: string[] = [];
   const add = async (section: Omit<HomeSection, "items">, params: Parameters<typeof listProducts>[1]) => {
@@ -30,6 +30,11 @@ export async function loadHomeProducts(fetchLike: FetchLike): Promise<HomeSectio
     sections.push({ ...christmas, items: [], failed: true });
   }
 
+  if (featuredCategoryId?.trim()) {
+    await add({ title: "Customer Favourites", href: "/shop", linkText: "Shop all watches and gifts" }, {
+      categoryId: featuredCategoryId.trim(), categoryOrder: true, limit: 8,
+    });
+  }
   await add({ title: "New Arrivals", href: "/shop?sort=desc%20created", linkText: "Shop new arrivals" }, { sort: "desc created", limit: 8 });
   await add({ title: "Deals", href: "/deals", linkText: "Shop all deals" }, { onSale: true, limit: 4 });
   return sections;

@@ -19,7 +19,9 @@ function catalog(options: { missing?: boolean; failCategories?: boolean; noDeals
       return Response.json({ categories: options.missing ? [] : [{ id: "christmas", name: "Christmas Gifts", slug: "christmas-gift-packages" }] });
     }
     const filter = JSON.stringify(body.search.filter);
-    const products = filter.includes("directCategoriesInfo")
+    const products = filter.includes('"featured"')
+      ? [product("gift-0"), ...Array.from({ length: 10 }, (_, i) => product(`featured-${i}`))]
+      : filter.includes("directCategoriesInfo")
       ? Array.from({ length: 11 }, (_, i) => product(`gift-${i}`))
       : filter.includes("compareAtPriceRange")
         ? options.noDeals ? [] : [product("offer", true), product("regular")]
@@ -30,6 +32,15 @@ function catalog(options: { missing?: boolean; failCategories?: boolean; noDeals
 }
 
 describe("seasonal homepage products", () => {
+  it("restores the configured favourites in manual order and avoids earlier products", async () => {
+    const { fetchLike, requests } = catalog();
+    const sections = await loadHomeProducts(fetchLike, " featured ");
+    expect(sections.map((s) => s.title)).toEqual(["Christmas Gifts", "Customer Favourites", "New Arrivals", "Deals"]);
+    expect(sections[1].items.map((p) => p.id)).toEqual(Array.from({ length: 8 }, (_, i) => `featured-${i}`));
+    expect(requests[2].body.search.sort[0].selectItemsBy).toEqual([{ "directCategoriesInfo.categories.id": "featured" }]);
+    expect((await loadHomeProducts(fetchLike, " ")).some((s) => s.title === "Customer Favourites")).toBe(false);
+  });
+
   it("shows Christmas in manual order, recent arrivals without repeats, then genuine deals", async () => {
     const { fetchLike, requests } = catalog();
     const sections = await loadHomeProducts(fetchLike);

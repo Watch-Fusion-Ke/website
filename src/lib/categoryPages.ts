@@ -74,6 +74,10 @@ const RETIRED_CATEGORIES: Record<string, string> = {
   featured: "/",
   gifts: "/shop/customizable-gifts",
   "gift-packages": "/shop/customizable-gifts",
+  "birthday-gifts": "/shop/customizable-gifts",
+  "corporate-gifts": "/shop/customizable-gifts",
+  "couple-sets": "/couple-watch-set-in-gift-box",
+  naviforces: "/shop/naviforce-watches-kenya",
 };
 
 export const retiredCategoryTarget = (slug: string): string | null =>

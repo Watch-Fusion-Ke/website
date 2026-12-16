@@ -88,3 +88,12 @@ describe("the gift voucher introduction", () => {
     expect(source).not.toContain("Fill in the details");
   });
 });
+
+describe("the gift voucher hand-off", () => {
+  it("tells Tag Manager about the WhatsApp hand-off before leaving the page", () => {
+    const source = readFileSync("src/components/GiftVoucherRequestForm.tsx", "utf8");
+    const report = source.indexOf('reportWhatsAppClick(window as unknown as { dataLayer?: unknown[] }, "gift_voucher")');
+    expect(report).toBeGreaterThan(-1);
+    expect(report).toBeLessThan(source.indexOf("window.location.assign(giftVoucherWhatsAppUrl"));
+  });
+});

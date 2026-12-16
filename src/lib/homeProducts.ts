@@ -3,19 +3,20 @@ import { listProducts, type FetchLike, type ProductCard } from "@/lib/storeProdu
 
 export type HomeSection = { title: string; href: string; linkText: string; items: ProductCard[]; failed?: boolean };
 
-export async function loadHomeProducts(fetchLike: FetchLike): Promise<HomeSection[]> {
+export async function loadHomeProducts(fetchLike: FetchLike, featuredCategoryId?: string): Promise<HomeSection[]> {
   const sections: HomeSection[] = [];
+  const arrivals: HomeSection[] = [];
   const shown: string[] = [];
-  const add = async (section: Omit<HomeSection, "items">, params: Parameters<typeof listProducts>[1]) => {
+  const add = async (section: Omit<HomeSection, "items">, params: Parameters<typeof listProducts>[1], destination = sections) => {
     try {
       const page = await listProducts(fetchLike, { ...params, inStockOnly: true, excludeIds: shown });
       if (page.items.length) {
-        sections.push({ ...section, items: page.items });
+        destination.push({ ...section, items: page.items });
         shown.push(...page.items.map((item) => item.id));
       }
     } catch {
       console.error(`Homepage: could not load ${section.title}`);
-      sections.push({ ...section, items: [], failed: true });
+      destination.push({ ...section, items: [], failed: true });
     }
   };
 
@@ -30,7 +31,13 @@ export async function loadHomeProducts(fetchLike: FetchLike): Promise<HomeSectio
     sections.push({ ...christmas, items: [], failed: true });
   }
 
-  await add({ title: "New Arrivals", href: "/shop?sort=desc%20created", linkText: "Shop new arrivals" }, { sort: "desc created", limit: 8 });
+  if (featuredCategoryId?.trim()) {
+    await add({ title: "Customer Favourites", href: "/shop", linkText: "Shop all watches and gifts" }, {
+      categoryId: featuredCategoryId.trim(), categoryOrder: true, limit: 8,
+    });
+  }
+  await add({ title: "New Arrivals", href: "/shop?sort=desc%20created", linkText: "Shop new arrivals" }, { sort: "desc created", limit: 8 }, arrivals);
   await add({ title: "Deals", href: "/deals", linkText: "Shop all deals" }, { onSale: true, limit: 4 });
-  return sections;
+  // Select seasonal and curated picks first to preserve their products; display arrivals first.
+  return [...arrivals, ...sections];
 }

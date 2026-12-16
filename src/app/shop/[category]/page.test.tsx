@@ -86,6 +86,10 @@ describe("a category page", () => {
   it("sends an old link to a category the shop has taken down to the nearest live page, for good", async () => {
     await expect(render("featured")).rejects.toThrow("NEXT_REDIRECT /");
     await expect(render("gifts")).rejects.toThrow("NEXT_REDIRECT /shop/customizable-gifts");
+    await expect(render("birthday-gifts")).rejects.toThrow("NEXT_REDIRECT /shop/customizable-gifts");
+    await expect(render("corporate-gifts")).rejects.toThrow("NEXT_REDIRECT /shop/customizable-gifts");
+    await expect(render("couple-sets")).rejects.toThrow("NEXT_REDIRECT /couple-watch-set-in-gift-box");
+    await expect(render("naviforces")).rejects.toThrow("NEXT_REDIRECT /shop/naviforce-watches-kenya");
   });
 
   it("never redirects a taken-down category when the store cannot be read, which would hide an outage", async () => {

@@ -62,7 +62,7 @@ const ShopListing = async ({ category, categories, searchParams }: { category: C
         </Suspense>
       </div>
 
-      {category && !searched && <CategoryAbout heading={`About our ${category.name} range`} paragraphs={text.more} />}
+      {category && !searched && <CategoryAbout heading={`About our ${category.name} range`} paragraphs={text.more} categorySlug={category.slug} />}
     </div>
   );
 };

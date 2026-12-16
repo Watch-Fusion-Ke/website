@@ -155,6 +155,14 @@ describe("the old ?cat= address", () => {
 });
 
 describe("categories the shop has taken down", () => {
+  it("replaces the four broken category names from the December indexing export", () => {
+    expect(retiredCategoryTarget("birthday-gifts")).toBe("/shop/customizable-gifts");
+    expect(retiredCategoryTarget("corporate-gifts")).toBe("/shop/customizable-gifts");
+    expect(retiredCategoryTarget("couple-sets")).toBe("/couple-watch-set-in-gift-box");
+    expect(retiredCategoryTarget("naviforces")).toBe("/shop/naviforce-watches-kenya");
+    expect(retiredCategoryTarget("accessories")).toBeNull();
+  });
+
   it("send Editor's Picks to the home page, where the customer favourites are, and the gift pages to Customizable Gifts", () => {
     expect(retiredCategoryTarget("featured")).toBe("/");
     expect(retiredCategoryTarget("gifts")).toBe("/shop/customizable-gifts");

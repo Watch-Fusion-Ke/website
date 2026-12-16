@@ -28,7 +28,9 @@ export function googleFeedItem(product: products.Product, categories: CategoryPa
   if (!images.length) return null;
   const discounted = openingPrice.discountedPrice;
   const sale = discounted != null && Number.isFinite(discounted) && discounted > 0 && discounted < price;
-  const productTypes = categories.filter((category) => category.slug !== ALL_PRODUCTS_SLUG && product.collectionIds?.includes(category.id));
+  const assignedCategories = categories.filter((category) => product.collectionIds?.includes(category.id));
+  const specificCategories = assignedCategories.filter((category) => category.slug !== ALL_PRODUCTS_SLUG);
+  const productTypes = specificCategories.length ? specificCategories : assignedCategories;
   return `<item>\n${[
     tag("g:id", product._id),
     tag("g:title", limitedText(plainText(data.name), 150)),

@@ -5,7 +5,7 @@ import { wixClientServer } from "@/lib/wixClientServer";
 
 export default async function HomeProducts() {
   const client = await wixClientServer();
-  const sections = await loadHomeProducts((url, init) => client.fetchWithAuth(url, init));
+  const sections = await loadHomeProducts((url, init) => client.fetchWithAuth(url, init), process.env.FEATURED_PRODUCTS_CATEGORY_ID);
 
   return sections.map((section) => (
     <section key={section.title} aria-label={section.title} className="mt-10 md:mt-12 px-4 md:px-8 lg:px-16 xl:px-32 2xl:px-64">

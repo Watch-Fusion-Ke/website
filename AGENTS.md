@@ -49,6 +49,7 @@ Set in `.env.local` locally and in the Vercel project settings in production. Ne
 | Variable | Required | Used for | When missing |
 |---|---|---|---|
 | `NEXT_PUBLIC_WIX_CLIENT_ID` | yes | Wix OAuth client for visitor and member sessions (middleware, server, browser) | Wix auth fails with "Failed to fetch tokens from OAuth API: Bad Request, invalid_request". `next build` fails while prerendering `/`. |
+| `FEATURED_PRODUCTS_CATEGORY_ID` | no | Public Wix category ID for the homepage's Customer Favourites row, in the shop's manual order. Set it in Preview and Production to show the row. | The row is omitted. |
 | `WIX_CLIENT_SECRET` | yes, on Vercel (delivery fee and contact form) | Server-only secret of the project's Wix OAuth client, used with `NEXT_PUBLIC_WIX_CLIENT_ID` for the `client_credentials` grant, so the server can add the delivery fee as a custom cart item and send contact-form messages. Source: https://dev.wix.com/docs/go-headless/authentication/admin/make-admin-api-calls-with-client-credentials | No delivery fee is added to the cart, the delivery-fee endpoint answers 503, and the contact form reports itself unavailable. Never prefix with `NEXT_PUBLIC_`, never log it, never commit it. |
 
 `NEXT_PUBLIC_*` values are inlined into the browser bundle by design. The Wix client ID is a public identifier, not a secret.

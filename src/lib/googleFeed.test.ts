@@ -124,6 +124,13 @@ describe("Merchant feed items", () => {
     expect(value(item, "description")).toBe(productJsonLd(productSeoOf(p)).description);
   });
 
+  it("uses the assigned All Products category when Wix has no more specific category", () => {
+    const item = googleFeedItem(product({ collectionIds: ["all"] }), [
+      { id: "all", slug: "all-products", name: "All Products", description: "", seoTitle: null, seoDescription: null },
+    ])!;
+    expect(value(item, "product_type")).toBe("All Products");
+  });
+
   it("removes invalid XML control characters", () => {
     expect(googleFeedItem(product({ name: "Watch\u0001" }))).not.toContain("\u0001");
   });

@@ -1,4 +1,5 @@
 import type { FetchLike } from "@/lib/storeProducts";
+import { GIFT_CATEGORY_SLUG, GIFT_CATEGORY_TEXT, displayCategoryName, isOldSeasonalText } from "@/lib/categoryNames";
 
 // A category of the store as a page of its own: /shop/<slug>, with the title and description the shop wrote for it in Wix.
 // The categories come from the store's category tree, which carries the SEO title and description that the older category call leaves out.
@@ -42,7 +43,13 @@ export const loadCategoryPages = async (fetchLike: FetchLike): Promise<CategoryP
   return (json.categories as WixCategory[]).flatMap((c) => {
     if (!c.id || !c.name || !c.slug) return [];
     const seo = seoOf(c.seoData?.tags);
-    return [{ id: c.id, name: c.name.trim(), slug: c.slug, description: (c.description ?? "").trim(), seoTitle: seo.title, seoDescription: seo.description }];
+    const page: CategoryPage = { id: c.id, name: displayCategoryName(c.slug, c.name.trim()), slug: c.slug, description: (c.description ?? "").trim(), seoTitle: seo.title, seoDescription: seo.description };
+    if (page.slug === GIFT_CATEGORY_SLUG) {
+      for (const field of ["description", "seoTitle", "seoDescription"] as const) {
+        if (isOldSeasonalText(page[field] ?? "")) page[field] = GIFT_CATEGORY_TEXT[field];
+      }
+    }
+    return [page];
   });
 };
 

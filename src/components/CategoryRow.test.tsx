@@ -137,7 +137,6 @@ describe("CategoryRow", () => {
       expect(classes).toContain("focus-visible:outline");
       expect(classes).toContain("focus-visible:outline-offset-[-2px]");
     }
-    expect(readFileSync("src/components/ChristmasCategoryLink.module.css", "utf8")).toMatch(/\.link:focus-visible\s*\{[^}]*outline-offset:\s*-2px/);
   });
 
   it("slides the phone row with snapping, with room at both ends, and no extra gap or end padding eating the width", () => {
@@ -181,19 +180,13 @@ describe("CategoryRow", () => {
     expect(html).not.toMatch(/<ul[^>]*aria-label="Naviforce"/);
   });
 
-  it("decorates the Christmas link with a gift box, a candy cane and falling stars, and keeps its words from the store", () => {
-    const christmas = html.match(/<a[^>]*href="\/shop\/christmas-gift-packages"[\s\S]*?<\/a>/)?.[0] ?? "";
-    expect(christmas).toContain("Christmas");
-    expect(christmas).toContain("Gifts</em>");
-    expect(christmas).toContain("data-christmas-star");
-    expect(christmas).toContain("data-christmas-cane");
-    expect(christmas).not.toContain("bg-brand-gold");
-    const renamed = renderToStaticMarkup(<CategoryRow menu={{ row: [link("Festive Presents", "christmas-gift-packages", true)] }} />);
-    expect(renamed).toContain("Festive ");
-    expect(renamed).toContain("Presents</em>");
+  it("shows the gift page as the same plain gold link as other highlighted pages, with no decoration", () => {
+    const gift = html.match(/<a[^>]*href="\/shop\/christmas-gift-packages"[\s\S]*?<\/a>/)?.[0] ?? "";
+    expect(gift).toContain("bg-brand-gold");
+    expect(gift).not.toContain("<svg");
   });
 
-  it("marks the Christmas link as the entry the phone row opens centred on, and snaps to it", () => {
+  it("marks the gift link as the entry the phone row opens centred on, and snaps to it", () => {
     const tag = html.match(/<a[^>]*href="\/shop\/christmas-gift-packages"[^>]*>/)?.[0] ?? "";
     const classes = tag.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
     expect(tag).toContain("data-row-focus");
@@ -242,8 +235,6 @@ describe("CategoryRow", () => {
     expect(classes).toContain("md:text-[15px]");
     expect(classes).toContain("lg:text-xl");
     expect(classes).not.toContain("md:text-xl");
-    const css = readFileSync("src/components/ChristmasCategoryLink.module.css", "utf8");
-    expect(css).toMatch(/@media \(min-width: 1024px\)\s*\{\s*\.link\s*\{[^}]*font-size:\s*19px/);
   });
 
   it("centres the phone row again, and recounts which ends fade, when the screen turns or is resized", () => {
@@ -265,47 +256,6 @@ describe("CategoryRow", () => {
   it("shuts an open menu when the row is scrolled, so its box never hangs where its button used to be", () => {
     const source = readFileSync("src/components/CategoryRow.tsx", "utf8");
     expect(source.slice(source.indexOf("const onRowScroll"))).toMatch(/setState\(closed\)/);
-  });
-
-  it("sets the Christmas link in the same 13 px text as the other phone entries", () => {
-    expect(readFileSync("src/components/ChristmasCategoryLink.module.css", "utf8")).toMatch(/\.link\s*\{[^}]*font-size:\s*13px/);
-  });
-
-  it("hides every decoration from screen readers, so the link is read as just its name", () => {
-    const christmas = html.match(/<a[^>]*href="\/shop\/christmas-gift-packages"[\s\S]*?<\/a>/)?.[0] ?? "";
-    const svgs = christmas.match(/<svg[^>]*>/g) ?? [];
-    expect(svgs.length).toBeGreaterThan(10);
-    const ownRoles = (christmas.match(/<svg[^>]*aria-hidden="true"/g) ?? []).length;
-    const starfield = christmas.match(/<span[^>]*aria-hidden="true"[^>]*>(?:<svg[^>]*>[\s\S]*?<\/svg>)+<\/span>/)?.[0] ?? "";
-    expect(ownRoles + (starfield.match(/<svg/g) ?? []).length).toBeGreaterThanOrEqual(svgs.length);
-    expect(christmas).not.toMatch(/<title|alt=/);
-  });
-
-  it("keeps the Christmas link as tall as the other pills to tap, and the gift and cane small with room around the words", () => {
-    const css = readFileSync("src/components/ChristmasCategoryLink.module.css", "utf8");
-    expect(css).toMatch(/\.link\s*\{[^}]*min-height:\s*44px/);
-    expect(css).toMatch(/\.link\s*\{[^}]*padding:\s*7px 1\d+px 3px 2\d+px/);
-    expect(css).toMatch(/\.gift\s*\{[^}]*width:\s*(1\d|2\d)px/);
-    expect(css).toMatch(/\.cane\s*\{[^}]*width:\s*1\dpx/);
-    expect(css).toMatch(/\.link\s*\{[^}]*background:\s*transparent;/);
-  });
-
-  it("keeps the stars hidden until the animation starts, so they do not flash on a slow phone, and gives a mouse some feedback on hover", () => {
-    const css = readFileSync("src/components/ChristmasCategoryLink.module.css", "utf8");
-    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.star\s*\{[^}]*opacity:\s*0/);
-    expect(css).toMatch(/\.link:hover \.words/);
-  });
-
-  it("starts the falling stars on its own, with no hover, and stops them for people who ask for less motion", () => {
-    const source = readFileSync("src/components/ChristmasCategoryLink.tsx", "utf8");
-    expect(source).toContain("useGSAP");
-    expect(source).toContain("prefers-reduced-motion: no-preference");
-    expect(source).toContain("media.revert()");
-    expect(source).not.toMatch(/onMouse|onPointer|:hover/);
-    const motion = source.slice(source.indexOf("useGSAP("), source.indexOf("return ("));
-    expect(motion).toMatch(/autoAlpha/);
-    expect(motion).not.toMatch(/\b(width|height|top|left|right|bottom)\s*:/);
-    expect(readFileSync("src/components/ChristmasCategoryLink.module.css", "utf8")).toContain("prefers-reduced-motion: reduce");
   });
 
   it("renders nothing when there are no categories", () => {

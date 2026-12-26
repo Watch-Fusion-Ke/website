@@ -8,7 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import BottomTabBar from "@/components/BottomTabBar";
-import ChristmasEffects from "@/components/ChristmasEffects";
+import VoucherPopup from "@/components/VoucherPopup";
 import GoogleTagManager from "@/components/GoogleTagManager";
 import { WixClientContextProvider } from "@/context/wixContext";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     "Hannah Martin watches Kenya",
     "Reward watches Kenya",
     "gift packages Nairobi",
-    "Christmas gifts Nairobi",
+    "gift vouchers Nairobi",
     "custom engraved watch Kenya",
     "personalised gifts Nairobi",
     "same day delivery Nairobi",
@@ -120,7 +120,7 @@ export default function RootLayout({
           <Navbar />
           {children}
           <Footer />
-          <ChristmasEffects />
+          <VoucherPopup />
           <WhatsAppButton />
           <Suspense fallback={null}>
             <BottomTabBar />

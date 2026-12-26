@@ -59,25 +59,25 @@ const Navbar = () => {
             <Menu />
           </div>
           <Link href="/" aria-label="Watch Fusion Kenya, home" className='flex items-center h-14'>
-            <span className='relative block h-14 aspect-[1167/525]'>
-              {/* Black lettering on the light page, white lettering on the black page. Both are cut tight, with the slogan left out, so the name is as large as the bar allows. */}
+            <span className='relative block h-12 aspect-[2209/823] overflow-hidden'>
+              {/* Black lettering on the light page, white lettering on the black page. The slogan is cropped off, so the name is as large as the bar allows. */}
               <Image
-                src="/logo-holiday-header-on-light.png"
+                src="/logo-on-light.png"
                 alt="Watch Fusion Kenya"
                 fill
                 sizes="125px"
                 loading="eager"
                 quality={90}
-                className='object-contain dark:hidden'
+                className='object-cover object-top dark:hidden'
               />
               <Image
-                src="/logo-holiday-header.png"
+                src="/logo.png"
                 alt=""
                 fill
                 loading="eager"
                 sizes="125px"
                 quality={90}
-                className='hidden object-contain dark:block dark:drop-shadow-[0_0_8px_rgba(249,201,43,0.5)]'
+                className='hidden object-cover object-top dark:block dark:drop-shadow-[0_0_8px_rgba(249,201,43,0.5)]'
               />
             </span>
           </Link>
@@ -109,24 +109,24 @@ const Navbar = () => {
         <div className='flex flex-shrink-0 items-center gap-2'>
           {!onHome && <Menu />}
           <Link href="/" aria-label="Watch Fusion Kenya, home" className="flex items-center flex-shrink-0">
-            <span className='relative block h-[4.5rem] aspect-[1167/525]'>
+            <span className='relative block h-16 aspect-[2209/823] overflow-hidden'>
               <Image
-                src="/logo-holiday-header-on-light.png"
+                src="/logo-on-light.png"
                 alt="Watch Fusion Kenya"
                 fill
                 sizes="160px"
                 loading="eager"
                 quality={90}
-                className='object-contain dark:hidden'
+                className='object-cover object-top dark:hidden'
               />
               <Image
-                src="/logo-holiday-header.png"
+                src="/logo.png"
                 alt=""
                 fill
                 loading="eager"
                 sizes="160px"
                 quality={90}
-                className='hidden object-contain dark:block dark:drop-shadow-[0_0_8px_rgba(249,201,43,0.5)]'
+                className='hidden object-cover object-top dark:block dark:drop-shadow-[0_0_8px_rgba(249,201,43,0.5)]'
               />
             </span>
           </Link>

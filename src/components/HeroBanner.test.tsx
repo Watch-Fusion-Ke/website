@@ -14,10 +14,17 @@ describe("home banner", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
-  it("sends a wide screen the wide fireworks picture and a narrow screen the narrow one", () => {
+  it("sends each shape of screen its own fireworks picture", () => {
     const html = render(Date.parse("2026-12-28T09:00:00+03:00"));
     expect(html).toMatch(/<source media="\(min-width: 1024px\)" srcSet="\/images\/new-year\/banner-wide\.webp"/i);
-    expect(html).toMatch(/<img src="\/images\/new-year\/banner-narrow\.webp" alt=""/);
+    expect(html).toMatch(/<source media="\(min-width: 640px\)" srcSet="\/images\/new-year\/banner-narrow\.webp"/i);
+    expect(html).toMatch(/<img src="\/images\/new-year\/banner-phone\.webp" alt=""/);
+  });
+
+  it("keeps the phone banner short of words, with the whole of it opening the shop", () => {
+    const html = render(Date.parse("2026-12-28T09:00:00+03:00"));
+    expect(html).toMatch(/<span class="sr-only sm:not-sr-only">We wish you a <\/span>/);
+    expect(html).toMatch(/<a class="[^"]*after:absolute after:inset-0[^"]*sm:after:hidden[^"]*" href="\/shop">/);
   });
 
   it("keeps the greeting through 15 January in Nairobi, then returns to the usual banner", () => {

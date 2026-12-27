@@ -9,7 +9,7 @@ const text = (html: string) => html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ")
 describe("home banner", () => {
   it("shows one New Year greeting with a Shop now button", () => {
     const html = render(Date.parse("2026-12-28T09:00:00+03:00"));
-    expect(text(html)).toContain("Wishing our clients a happy and prosperous 2027");
+    expect(text(html)).toContain("Thank you for shopping with us. We wish you a happy and prosperous 2027");
     expect(html).toMatch(/<a [^>]*href="\/shop"[^>]*>Shop now<\/a>/);
     expect(html.match(/<h1/g)).toHaveLength(1);
   });

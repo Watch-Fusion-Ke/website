@@ -3,10 +3,13 @@ import Link from "next/link";
 import { isNewYearBannerActive } from "@/lib/newYear";
 
 const frame = "relative h-56 overflow-hidden bg-[#1E2235] sm:h-64 md:h-72 md:rounded-3xl xl:h-[22rem]";
-const button =
-  "inline-flex min-h-11 items-center rounded-full bg-brand-gold px-6 text-sm font-bold text-black transition hover:bg-brand-gold-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 motion-reduce:transform-none motion-reduce:transition-none";
+const pill =
+  "inline-flex items-center rounded-full bg-brand-gold font-bold text-black transition hover:bg-brand-gold-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 motion-reduce:transform-none motion-reduce:transition-none";
+const button = `${pill} min-h-11 px-6 text-sm`;
+// Smaller on a phone, where the New Year banner is short.
+const bannerButton = `${pill} min-h-9 px-4 text-xs lg:min-h-11 lg:px-6 lg:text-sm`;
 
-// On a phone the New Year banner is kept short, so the first products show on the same screen: the greeting on the left, a small year on the right.
+// On a phone the New Year banner is kept short, so the first products show on the same screen: the words on the left, a small year on the right.
 // Each New Year navy is the colour of its own picture's sky, so the picture has no visible edge.
 // The navy is written as a value: the dark theme restyles bg-brand-navy into a gold button, which a banner is not.
 // The single banner of the home page. It is drawn on the server, so it costs a shopper no script. The New Year greeting shows up to the
@@ -21,12 +24,14 @@ const HeroBanner = ({ now = Date.now() }: { now?: number }) => (
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/new-year/banner-narrow.webp" alt="" width={636} height={528} className="absolute inset-y-0 right-0 h-full w-[58%] object-contain object-right lg:inset-0 lg:w-full lg:object-cover" />
         </picture>
-        <div className="absolute inset-y-0 left-0 flex w-1/2 flex-col items-start justify-center gap-3 pl-4 md:pl-10 lg:w-auto lg:gap-4 lg:pl-16">
+        {/* On a phone the words sit a little low, level with the year in the picture. */}
+        <div className="absolute bottom-2 left-0 top-10 flex w-[54%] flex-col items-start justify-center gap-2.5 pl-4 md:w-[60%] md:pl-10 lg:bottom-0 lg:top-0 lg:w-1/2 lg:gap-5 lg:pl-16">
           {/* The year is painted in the picture, so the heading only says it to screen readers and search engines. */}
-          <h1 className="font-display text-[1.2rem] font-bold leading-[1.15] text-white [text-wrap:balance] sm:text-2xl md:text-3xl lg:max-w-[16ch] xl:text-[2.5rem]">
-            Wishing our clients a happy and prosperous <span className="sr-only">2027</span>
+          <h1 className="font-display text-[1.05rem] font-bold leading-[1.15] text-white sm:text-xl md:text-2xl lg:text-[length:clamp(1.25rem,2.2vw,2.4rem)] lg:leading-[1.3]">
+            <span className="block [text-wrap:balance]">Thank you for shopping with us.</span>{" "}
+            <span className="block [text-wrap:balance]">We wish you a happy and prosperous <span className="sr-only">2027</span></span>
           </h1>
-          <Link href="/shop" className={button}>Shop now</Link>
+          <Link href="/shop" className={bannerButton}>Shop now</Link>
         </div>
       </div>
     ) : (

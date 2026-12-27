@@ -20,13 +20,13 @@ const SHOP_PAGE = "/shop";
 const NOT_IN_MORE = new Set(["/", "/contact"]);
 
 // The shop's category row would otherwise print every Wix category side by side. These lists decide which ones stay in the row,
-// which go into a menu, and where. The row reads: Watch Brands, Customizable Gifts, the seasonal pages, Gent's, Ladies, the other gift
-// pages, and the More menu at the very end, which holds All Products. A category Wix does not send (a hidden one) never appears, and a category listed here that the store has
+// which go into a menu, and where. The row reads: Watch Brands, Customizable Gifts, the seasonal pages, Gent's, Ladies, Girlies Accessorize,
+// the other gift pages, and the More menu at the very end, which holds All Products. A category Wix does not send (a hidden one) never appears, and a category listed here that the store has
 // not made visible simply is not there.
 const LEFT_OUT = new Set(["all-products", "featured", "brands", "gifts"]); // each is handled on its own below, or is already covered by a home page section
 const ALL_PRODUCTS = "all-products";
 const BRANDS_PAGE = "brands";
-const MAIN = ["gents-watches", "ladies-watches"];
+const MAIN = ["gents-watches", "ladies-watches", "girlies-accessorize"];
 // Leather Watches is a category of its own, not a brand, but the shop asked for it third in this list, after Casio and Naviforce.
 const BRAND_ORDER = ["casio-watches-kenya", "naviforce-watches-kenya", "leather-watches-kenya"];
 // Only Casio has pages of its own (the shop asked for Men and Women under it, and said the other brands need none).

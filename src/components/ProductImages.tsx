@@ -105,6 +105,7 @@ export const ZoomView = ({
     <div
       ref={dialog}
       role="dialog"
+      data-overlay-open=""
       aria-modal="true"
       aria-label={videoUrl ? "Product video" : "Product photo"}
       onKeyDown={keepFocusInside}

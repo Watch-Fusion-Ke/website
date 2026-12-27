@@ -3,6 +3,7 @@
 // so listing goes through the V3 product search instead.
 // Docs: https://dev.wix.com/docs/api-reference/business-solutions/stores/catalog-v3/products-v3/search-products
 
+import { isOldSeasonalText } from "@/lib/categoryNames";
 import { roundBounds, type Bounds } from "@/lib/priceRange";
 
 export const PRODUCTS_SEARCH_URL = "https://www.wixapis.com/stores/v3/products/search";
@@ -177,10 +178,11 @@ type WixProduct = {
 };
 
 // Ribbon names are free text from the Wix dashboard: drop blanks and repeats (ignoring capitals), keep the main ribbon first.
+// Christmas ribbons still set on products are not shown now that the season is over.
 export const ribbonNames = (names: (string | null | undefined)[]): string[] => {
   const tidy = names.map((n) => (n ?? "").replace(/\s+/g, " ").trim());
   const keys = tidy.map((n) => n.toLowerCase());
-  return tidy.filter((n, i) => n !== "" && keys.indexOf(keys[i]) === i);
+  return tidy.filter((n, i) => n !== "" && !isOldSeasonalText(n) && keys.indexOf(keys[i]) === i);
 };
 
 // A ribbon that only says "Sale" adds nothing next to the card's own "Sale n% off" tag.

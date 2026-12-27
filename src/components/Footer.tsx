@@ -32,9 +32,9 @@ const Footer = () => {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr_1.3fr]">
           <div className="col-span-2 text-center md:col-span-1 md:text-center">
             {/* The full logo with its slogan, large enough to read, centred above the social buttons. */}
-            <Link href="/" className="relative mx-auto block aspect-[1167/594] w-full max-w-[14rem]">
+            <Link href="/" className="relative mx-auto block aspect-[2209/937] w-full max-w-[14rem]">
               <Image
-                src="/logo-holiday-full.png"
+                src="/logo.png"
                 alt="Watch Fusion Kenya, Wear the Moment, Own the Legacy"
                 fill
                 sizes="224px"

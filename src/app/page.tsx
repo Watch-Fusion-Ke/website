@@ -2,7 +2,7 @@
 import CategoryList from "@/components/CategoryList";
 import HomeProducts from "@/components/HomeProducts";
 import Skeleton from "@/components/Skeleton";
-import Slider from "@/components/Slider";
+import HeroBanner from "@/components/HeroBanner";
 import { Suspense } from "react";
 import { jsonLdScript, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
@@ -23,7 +23,7 @@ const HomePage = async () => {
           <CategoryList />
         </Suspense>
       </div>
-      <Slider seasonal />
+      <HeroBanner />
       <Suspense fallback={<Skeleton />}>
         <HomeProducts />
       </Suspense>

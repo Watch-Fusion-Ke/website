@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useWixClient } from "@/hooks/useWixClient";
+import { displayCategoryName } from "@/lib/categoryNames";
 import { createCategoryLoader, pickCategories, type Category, type CategoryLink } from "@/lib/categories";
 
 let loader: ReturnType<typeof createCategoryLoader> | null = null;
@@ -14,7 +15,9 @@ export const useAllCategories = (): Category[] => {
 
   useEffect(() => {
     let live = true;
-    loader ??= createCategoryLoader(async () => (await wixClient.collections.queryCollections().find()).items);
+    loader ??= createCategoryLoader(async () =>
+      (await wixClient.collections.queryCollections().find()).items.map((c) => ({ ...c, name: displayCategoryName(c.slug ?? "", c.name ?? "") }))
+    );
     loader().then((found) => live && setItems(found));
     return () => {
       live = false;

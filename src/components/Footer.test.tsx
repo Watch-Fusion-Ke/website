@@ -144,12 +144,12 @@ describe("Footer", () => {
     expect(link).toMatch(/\bw-full\b/);
     expect(link).toMatch(/max-w-\[14rem\]/);
     expect(link).toContain("object-contain");
-    expect(link).toContain("logo-holiday-full.png");
+    expect(link).toContain("logo.png");
   });
 
   it("has only the logo and the social buttons in the brand column, with no second small logo or written tagline", async () => {
     const html = await render();
-    expect((html.match(/<img[^>]*src="[^"]*logo-holiday-full\.png[^"]*"/g) ?? []).length).toBe(1);
+    expect((html.match(/<img[^>]*src="[^"]*logo\.png[^"]*"/g) ?? []).length).toBe(1);
     expect(html).not.toContain("Watches and gifts in Nairobi");
     expect(html).not.toMatch(/>Watch Fusion Kenya<\/span>/);
   });

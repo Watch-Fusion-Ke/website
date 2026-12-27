@@ -346,6 +346,7 @@ describe("ribbonNames", () => {
     expect(ribbonNames([null, " Sale ", "", undefined, "Sale", "Best  Seller"])).toEqual(["Sale", "Best Seller"]);
     expect(ribbonNames([])).toEqual([]);
     expect(ribbonNames(["New Arrival", "new  arrival"])).toEqual(["New Arrival"]);
+    expect(ribbonNames(["Christmas Gift"])).toEqual([]);
   });
 
   it("knows a ribbon that only says Sale", () => {
@@ -369,8 +370,8 @@ describe("getProductRibbons", () => {
   });
 
   it("returns the main and additional ribbons", async () => {
-    const product = { id: "1", slug: "a", name: "A", ribbon: { name: "Christmas Gift" }, additionalRibbons: [{ name: "Best Seller" }] };
-    expect(await getProductRibbons(respond({ products: [product] }), "a")).toEqual(["Christmas Gift", "Best Seller"]);
+    const product = { id: "1", slug: "a", name: "A", ribbon: { name: "New Arrival" }, additionalRibbons: [{ name: "Christmas Gift" }, { name: "Best Seller" }] };
+    expect(await getProductRibbons(respond({ products: [product] }), "a")).toEqual(["New Arrival", "Best Seller"]);
   });
 
   it("gives no ribbons for another slug, a failed request or a thrown error", async () => {

@@ -96,7 +96,7 @@ const CartModal = ({ onClose }: CartModalProps) => {
       />
 
       {/* Modal */}
-      <div className="w-80 sm:w-96 absolute p-5 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] bg-white top-14 right-0 flex flex-col gap-5 z-20">
+      <div data-overlay-open="" className="w-80 sm:w-96 absolute p-5 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] bg-white top-14 right-0 flex flex-col gap-5 z-20">
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Shopping Cart</h2>

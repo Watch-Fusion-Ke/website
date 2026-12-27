@@ -121,8 +121,8 @@ export const scrollEdges = (scrollLeft: number, viewWidth: number, contentWidth:
 // The entry the phone row is built around: it opens centred in the row, and sits second, right after the first entry.
 export const PHONE_FOCUS_SLUG = "christmas-gift-packages";
 
-// Each entry's place in the phone row. The first entry stays first and the Christmas entry comes right after it, so a phone reads
-// Watch Brands, Christmas, Customizable Gifts, and the Christmas entry lands in the middle of the screen with its neighbours either side.
+// Each entry's place in the phone row. The first entry stays first and the gift entry (Wrapped with Love) comes right after it, so a phone reads
+// Watch Brands, Wrapped with Love, Customizable Gifts, and that entry lands in the middle of the screen with its neighbours either side.
 // Everything else keeps its usual order. This sets only the order on screen: a computer's row, and the order in the page, are left alone.
 export const phoneOrder = (row: RowEntry[]): number[] => {
   const places = row.map((_, i) => i);

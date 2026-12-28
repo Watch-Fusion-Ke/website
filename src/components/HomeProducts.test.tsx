@@ -28,4 +28,12 @@ describe("HomeProducts", () => {
     expect(html).toContain('role="status"');
     expect(html).toContain("We could not load these products");
   });
+
+  it("keeps only the first section close under the banner on a phone", async () => {
+    const section = { href: "/shop", linkText: "Shop", items: [] };
+    vi.mocked(loadHomeProducts).mockResolvedValue([{ ...section, title: "Wrapped with Love" }, { ...section, title: "New Arrivals" }]);
+    const html = renderToStaticMarkup(<>{await HomeProducts()}</>);
+    expect(html).toMatch(/aria-label="Wrapped with Love" class="mt-5 /);
+    expect(html).toMatch(/aria-label="New Arrivals" class="mt-10 /);
+  });
 });

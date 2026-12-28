@@ -113,6 +113,7 @@ const Menu = () => {
       <div
         ref={dialogRef}
         role="dialog"
+        data-overlay-open={open || undefined}
         aria-modal="true"
         aria-label="Menu"
         className={`fixed top-0 left-0 h-full w-72 pl-[env(safe-area-inset-left)] bg-white z-50 flex flex-col transition-[transform,visibility] duration-300 ease-in-out ${

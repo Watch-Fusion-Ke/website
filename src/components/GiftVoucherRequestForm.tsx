@@ -7,6 +7,7 @@ import {
   validateGiftVoucherRequest,
   type GiftVoucherErrors,
 } from "@/lib/giftVoucherRequest";
+import { reportWhatsAppClick } from "@/lib/whatsappTracking";
 
 const input =
   "min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-gray-900 placeholder:text-gray-400 focus:border-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-gold";
@@ -34,6 +35,8 @@ export default function GiftVoucherRequestForm() {
     }
 
     setErrors({});
+    // This hand-off is not a link, so the page-wide WhatsApp link tracker cannot see it.
+    reportWhatsAppClick(window as unknown as { dataLayer?: unknown[] }, "gift_voucher");
     window.location.assign(giftVoucherWhatsAppUrl(result.values));
   };
 

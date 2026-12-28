@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import ChristmasCategoryLink from "@/components/ChristmasCategoryLink";
 import { categoryHref } from "@/lib/categoryPages";
 import { PHONE_FOCUS_SLUG, centreScrollLeft, clampLeft, closed, hoverIn, hoverOut, lastVisibleRight, phoneOrder, press, scrollEdges, type MenuState, type SiteMenu } from "@/lib/siteMenu";
 
@@ -73,7 +72,7 @@ const CategoryRow = ({ menu }: { menu: SiteMenu }) => {
 
   useEffect(() => cancelLeave, []);
 
-  // The phone row opens centred on the marked entry (Christmas), as the computer's row is, with part of its neighbours showing on both
+  // The phone row opens centred on the marked entry (Wrapped with Love), as the computer's row is, with part of its neighbours showing on both
   // sides to say that it slides. It is done before the first paint, so there is no second jump, and again when the width changes (the
   // phone is turned). A row that fits, as on a computer, is left where it is.
   const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -169,11 +168,9 @@ const CategoryRow = ({ menu }: { menu: SiteMenu }) => {
           {menu.row.map((e, index) => {
             if (e.kind === "link") {
               const c = e.category;
-              if (c.slug === PHONE_FOCUS_SLUG) {
-                return <ChristmasCategoryLink key={c.slug} name={c.name} href={categoryHref(c.slug)} style={orderStyle(index)} />;
-              }
               return (
-                <Link key={c.slug} href={categoryHref(c.slug)} style={orderStyle(index)} className={e.seasonal ? seasonalEntry : entry}>
+                // data-row-focus marks the entry the phone row opens centred on.
+                <Link key={c.slug} data-row-focus={c.slug === PHONE_FOCUS_SLUG ? "" : undefined} href={categoryHref(c.slug)} style={orderStyle(index)} className={e.seasonal ? seasonalEntry : entry}>
                   {c.name}
                 </Link>
               );

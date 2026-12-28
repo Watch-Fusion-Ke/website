@@ -310,6 +310,11 @@ describe("fading only when real content is hidden", () => {
 describe("the More menu, which replaces the page links that used to sit in the header", () => {
   const pagesOf = (menu: SiteMenu) => menuOf(menu, "More")?.pages?.map((p) => [p.name, p.href]);
 
+  it("lists Girlies Accessorize after Ladies, in the row and not under More", () => {
+    const row = names(buildMenu([cat("girlies-accessorize", "Girlies Accessorize"), cat("gents-watches", "Gent's Watches"), cat("ladies-watches", "Ladies Watches")]));
+    expect(row).toEqual(["Gent's Watches", "Ladies Watches", "Girlies Accessorize", "[More]"]);
+  });
+
   it("closes the row, after Ladies, so the shop's own order is untouched, with no All Products entry of its own", () => {
     const row = names(buildMenu(today));
     expect(row.slice(0, -1)).toEqual(["[Watch Brands]", "Customizable Gifts", "Christmas Gifts", "Gent's Watches", "Ladies Watches"]);

@@ -45,9 +45,10 @@ describe("seasonal homepage products", () => {
     const { fetchLike, requests } = catalog();
     const sections = await loadHomeProducts(fetchLike);
     expect(sections.map((s) => s.title)).toEqual(["Wrapped with Love", "New Arrivals", "Deals"]);
-    expect(sections.map((s) => s.items.length)).toEqual([8, 8, 1]);
+    expect(sections.map((s) => s.items.length)).toEqual([8, 12, 1]);
     expect(sections[0].items[0].id).toBe("gift-0");
-    expect(sections[1].items.map((p) => p.id)).not.toContain("gift-0");
+    // A newest product that is also a featured gift stays in New Arrivals.
+    expect(sections[1].items[0].id).toBe("gift-0");
     expect(sections[2].items[0].discountPercent).toBe(50);
     expect(requests[1].body.search.sort).toEqual([{
       selectItemsBy: [{ "directCategoriesInfo.categories.id": "christmas" }],
@@ -70,7 +71,7 @@ describe("seasonal homepage products", () => {
     const { fetchLike } = catalog({ failCategories: true });
     const sections = await loadHomeProducts(fetchLike);
     expect(sections[0]).toMatchObject({ title: "Wrapped with Love", failed: true, items: [] });
-    expect(sections[1].items).toHaveLength(8);
+    expect(sections[1].items).toHaveLength(12);
   });
 
   it("distinguishes a failed product request from an empty collection", async () => {

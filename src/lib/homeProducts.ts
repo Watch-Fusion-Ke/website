@@ -9,9 +9,9 @@ export async function loadHomeProducts(fetchLike: FetchLike, featuredCategoryId?
   const wrapped: HomeSection[] = [];
   const arrivals: HomeSection[] = [];
   const shown: string[] = [];
-  const add = async (section: Omit<HomeSection, "items">, params: Parameters<typeof listProducts>[1], destination = sections) => {
+  const add = async (section: Omit<HomeSection, "items">, params: Parameters<typeof listProducts>[1], destination = sections, excludeIds = shown) => {
     try {
-      const page = await listProducts(fetchLike, { ...params, inStockOnly: true, excludeIds: shown });
+      const page = await listProducts(fetchLike, { ...params, inStockOnly: true, excludeIds });
       if (page.items.length) {
         destination.push({ ...section, items: page.items });
         shown.push(...page.items.map((item) => item.id));
@@ -38,8 +38,9 @@ export async function loadHomeProducts(fetchLike: FetchLike, featuredCategoryId?
       categoryId: featuredCategoryId.trim(), categoryOrder: true, limit: 8,
     });
   }
-  await add({ title: "New Arrivals", href: "/shop?sort=desc%20created", linkText: "Shop new arrivals" }, { sort: "desc created", limit: 8 }, arrivals);
+  await add({ title: "New Arrivals", href: "/shop?sort=desc%20created", linkText: "Shop new arrivals" }, { sort: "desc created", limit: 12 }, arrivals, []);
   await add({ title: "Deals", href: "/deals", linkText: "Shop all deals" }, { onSale: true, limit: 4 });
-  // Gifts and curated picks are chosen first, to preserve their products. The page shows the gifts under the banner, then arrivals.
+  // New Arrivals is always the newest products, even ones already shown above. The other rows avoid repeats.
+  // The page shows the gifts under the banner, then arrivals.
   return [...wrapped, ...arrivals, ...sections];
 }

@@ -22,8 +22,8 @@ export default function VoucherPopup() {
     if (excludesVoucherPopup(pathname)) return;
     const timer = setTimeout(() => {
       const box = dialog.current;
-      // Not on top of another open box, such as the menu or the cart.
-      if (!box || shown.current || !shouldShowVoucherPopup(storage) || document.querySelector("dialog[open], [data-overlay-open]")) return;
+      // Not on top of another open box, such as the menu or the cart, and never while the shopper is typing: it would take the keyboard away.
+      if (!box || shown.current || !shouldShowVoucherPopup(storage) || document.querySelector("dialog[open], [data-overlay-open], input:focus, textarea:focus, select:focus")) return;
       shown.current = true;
       recordVoucherPopup(storage);
       box.showModal();
@@ -50,7 +50,7 @@ export default function VoucherPopup() {
           <CloseIcon className="h-5 w-5" />
         </button>
         <h2 id="voucher-popup-title" className="pr-10 font-display text-3xl font-bold leading-tight text-brand-gold">Give a gift voucher</h2>
-        <p className="mt-3 text-sm leading-relaxed text-white">You can always buy a gift voucher, and your loved one can redeem it at our stores.</p>
+        <p className="mt-3 text-sm leading-relaxed text-white">You can always buy a gift voucher, and your loved one can redeem it in store.</p>
         <Link href={VOUCHER_PAGE} onClick={close} className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-brand-gold px-5 text-sm font-bold text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
           How to buy a voucher
         </Link>

@@ -5,7 +5,7 @@ name: Release to Wix
 # https://dev.wix.com/docs/wix-cli/cli/command-reference/global-commands/login
 #
 # Off until the repository variable WIX_AUTO_DEPLOY is "true". It can also be started by hand from the Actions tab.
-# The logs of a public repository are public, and Wix's own output can contain account details, so it is not printed.
+# The logs of a public repository are public, and Wix's own output can contain account details, so none of it is printed.
 
 on:
   push:
@@ -23,19 +23,31 @@ jobs:
   release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WIX_AUTO_DEPLOY == 'true')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: Production
     steps:
       - uses: actions/checkout@v4
+
+      # Re-running an old run must not put an old version back on the shop.
+      - name: Only the newest main is released
+        run: node scripts/wix-release-check.mjs
+
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
           check-latest: true
           cache: npm
       - run: npm ci --ignore-scripts
+      # The Wix tool has its own lock file, so the job that holds the keys installs exactly what was reviewed.
+      - run: npm ci --ignore-scripts --prefix .github/wix-cli
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build:wix:live
+
+      - name: Build
+        env:
+          WIX_CLIENT_SECRET: ${{ secrets.WIX_CLIENT_SECRET }}
+        run: npm run build:wix:live
 
       - name: Sign in to Wix
         shell: bash
@@ -43,21 +55,20 @@ jobs:
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
         run: |
           if [ -z "$WIX_API_KEY" ]; then echo "The WIX_API_KEY secret is not set."; exit 1; fi
-          if ! npx --yes --ignore-scripts @wix/cli@1.2.32 login --api-key "$WIX_API_KEY" > "$RUNNER_TEMP/wix.log" 2>&1; then
-            grep -viE 'wixsite|://|@' "$RUNNER_TEMP/wix.log" || true
+          if ! .github/wix-cli/node_modules/.bin/wix login --api-key "$WIX_API_KEY" > /dev/null 2>&1; then
+            echo "Signing in to Wix failed. Check the WIX_API_KEY secret."
             exit 1
           fi
 
-      # No --force: if the site was changed outside this repository, the release stops instead of overwriting it.
+      # No --force: if a Wix service changed the site's code, the release stops instead of overwriting it.
       - name: Release
         shell: bash
         run: |
-          if ! npx --yes --ignore-scripts @wix/cli@1.2.32 release --comment "main ${GITHUB_SHA::7}" > "$RUNNER_TEMP/wix.log" 2>&1; then
-            grep -viE 'wixsite|://|@' "$RUNNER_TEMP/wix.log" || true
-            echo "The release failed. Run 'npm run release:wix' on your own computer to see the full message."
+          if ! .github/wix-cli/node_modules/.bin/wix release --comment "main ${GITHUB_SHA::7}" > /dev/null 2>&1; then
+            echo "The release failed. Run 'npm run release:wix' on your own computer to see why."
             exit 1
           fi
           echo "Released."
 
       - name: Check the live shop
-        run: bash scripts/smoke.sh https://www.watchfusionkenya.com
+        run: bash scripts/smoke.sh https://www.watchfusionkenya.com --live

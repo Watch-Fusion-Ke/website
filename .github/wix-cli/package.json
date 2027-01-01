@@ -1,0 +1,7 @@
+{
+  "name": "wix-cli-for-release",
+  "private": true,
+  "dependencies": {
+    "@wix/cli": "1.2.32"
+  }
+}

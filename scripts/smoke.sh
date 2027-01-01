@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Checks that the shop's main pages load and show products.
-# Usage: scripts/smoke.sh <base-url>   e.g. scripts/smoke.sh http://localhost:3000
+# Usage: scripts/smoke.sh <base-url> [--live]   e.g. scripts/smoke.sh http://localhost:3000
+# --live also checks what only the live shop has: Tag Manager, and member login's return address.
 set -u
-base="${1:?usage: scripts/smoke.sh <base-url>}"
+base="${1:?usage: scripts/smoke.sh <base-url> [--live]}"
 fail=0
 
 check() { # path, text the page must contain (may be empty), text it must not contain (optional)
@@ -17,7 +18,7 @@ check() { # path, text the page must contain (may be empty), text it must not co
   elif [ -n "$needle" ] && ! grep -q "$needle" "$body"; then
     echo "FAIL $path: page does not contain '$needle'"; fail=1
   elif [ -n "$banned" ] && grep -q "$banned" "$body"; then
-    echo "FAIL $path: page contains '$banned', so the filter did not apply"; fail=1
+    echo "FAIL $path: page contains '$banned'"; fail=1
   else
     echo "ok   $path"
   fi
@@ -32,4 +33,11 @@ check '/shop?cat=gents-watches' 'KES '
 # compared: the brand menu names every brand on every shop page.
 check '/shop?name=Naviforce' '<h3[^>]*>Naviforce' '<h3[^>]*>Poedagar'
 check /cart ''
+# Both answer "no" when the server has no Wix key.
+check /api/contact '"available":true'
+check /api/delivery '"enabled":true'
+if [ "${2:-}" = "--live" ]; then
+  check / 'GTM-WKVRTH9Q'
+  check /api/login-check '"redirectLogin":true'
+fi
 exit $fail

@@ -2,7 +2,7 @@
 
 Two long-lived branches:
 
-- `main` is the live site, www.watchfusionkenya.com, hosted by Wix.
+- `main` is the live site, www.watchfusionkenya.com, hosted by Wix. store.watchfusionkenya.com forwards to it.
 - `develop` is where changes collect. Every change lands here first.
 
 Both branches are protected on GitHub: they cannot be deleted or force-pushed, and the automatic checks must pass before a merge. This also keeps the setting that deletes a pull request's branch after merging from deleting `develop` when it is released into `main`.
@@ -19,7 +19,7 @@ Both branches are protected on GitHub: they cannot be deleted or force-pushed, a
 
 ## Making a preview
 
-On your own computer, on an up-to-date `develop`:
+On your own computer (Node 24.22.1 or later), on an up-to-date `develop`:
 
 ```bash
 npm ci --ignore-scripts
@@ -34,19 +34,25 @@ Source: https://dev.wix.com/docs/wix-cli/cli-for-headless/command-reference/proj
 
 ## Releasing
 
-By hand, on a clean, up-to-date `main`:
+By hand, on a clean copy of the newest `main` (Node 24.22.1 or later):
 
 ```bash
 npm ci --ignore-scripts
+read -rs WIX_CLIENT_SECRET && export WIX_CLIENT_SECRET
 npm run release:wix
+bash scripts/smoke.sh https://www.watchfusionkenya.com --live
 ```
 
-The release publishes the build and also saves a copy of the project's files on Wix, leaving out hidden and git-ignored ones. If the site was last changed outside this tool, it asks before overwriting.
+The second line waits for you to paste the server key, without showing it or keeping it in the shell history. Without the key the build stops.
 
-Automatically: the "Release to Wix" workflow publishes every push to `main` once it is switched on. To switch it on:
+The release publishes the build and also saves a copy of the folder's files on Wix, leaving out hidden and git-ignored ones. If a Wix service changed the site's code, it asks before overwriting. It does not notice a release made from another computer or branch, so only one person or agent should release at a time.
+
+**After every release, add the login return addresses again.** A release resets them, and member login stops working until `/login/callback` and `/login` for www.watchfusionkenya.com are back in the Wix OAuth app (https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps). The `--live` check fails while they are missing.
+
+Automatically: the "Release to Wix" workflow publishes every push to `main` once it is switched on. It does not add the login addresses, so its last step fails until you do. To switch it on:
 
 1. Create an API key at https://manage.wix.com/account/api-keys.
-2. In GitHub, add it as the secret `WIX_API_KEY` of the `Production` environment, and limit that environment to `main`.
+2. In GitHub, limit the `Production` environment to `main`, then add two secrets to it: `WIX_API_KEY` and `WIX_CLIENT_SECRET`.
 3. Add the repository variable `WIX_AUTO_DEPLOY` with the value `true`.
 
 To switch it off, remove the variable. The workflow can also be started by hand from the Actions tab.
@@ -57,6 +63,6 @@ Source: https://dev.wix.com/docs/wix-cli/cli-for-headless/command-reference/proj
 
 - A preview uses the live store. Adding to the cart works the same, and an order placed from it is a real order. Checkout also sends the shopper back to the live site, because the return addresses are fixed to www.watchfusionkenya.com in `src/components/CartModal.tsx` and `src/app/cart/page.tsx`.
 - Everything in `develop` goes live together. To hold a change back, keep it out of `develop` until it is approved.
-- The server secret `WIX_CLIENT_SECRET` is kept in the Wix project's environment, not in GitHub and not in the build. The other settings a build needs are public and are set by `scripts/wix-build.mjs`.
+- Wix gives a preview the server key `WIX_CLIENT_SECRET`, but on 1 January 2027 did not give it to the live site, so a live build writes it into the server file. The other settings are public and are set by `scripts/wix-build.mjs`.
 - Do not build for Wix from a folder whose `.env` files hold a secret. The build stops if it would ship one.
 - Signing in and registering on a preview has not been tried.

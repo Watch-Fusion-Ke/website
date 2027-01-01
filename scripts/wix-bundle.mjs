@@ -38,7 +38,16 @@ const wrapped = entry.replace(exported, "wix_default as default").replace(
 };
 var wix_default = {
   fetch(request, env, ctx) {
-    return worker_default.fetch(request, env ?? {}, ctx ?? wix_context);
+    // Wix hands over "http://" addresses for pages served on "https://". The site
+    // compares a request's address with the browser's origin, so it is put right.
+    const url = new URL(request.url);
+    let seen = request;
+    if (url.protocol === "http:" && url.hostname !== "localhost") {
+      url.protocol = "https:";
+      seen = new Request(url, request);
+      seen.headers.set("x-forwarded-proto", "https");
+    }
+    return worker_default.fetch(seen, env ?? {}, ctx ?? wix_context);
   },
 };
 export {`,
@@ -49,7 +58,29 @@ const routeFolder = /(?:\[|%5B)(?:\.\.\.)?(\w+)(?:\]|%5D)/gi;
 const withoutBrackets = (text) =>
   text.replace(chunkPath, (path) => path.replace(routeFolder, "_$1_"));
 
-writeFileSync(`${server}/entry.mjs`, withoutBrackets(wrapped));
+// Wix runs the server on Node, whose Request refuses a body without "duplex".
+// The Workers runtime the build targets does not ask for it, so every POST
+// failed. This goes ahead of the bundle's own code, which extends Request.
+const requestShim = `
+const NativeRequest = globalThis.Request;
+globalThis.Request = class Request extends NativeRequest {
+  static [Symbol.hasInstance](value) {
+    return this === globalThis.Request
+      ? value instanceof NativeRequest
+      : Function.prototype[Symbol.hasInstance].call(this, value);
+  }
+  constructor(input, init) {
+    super(
+      input,
+      init?.body != null && !(init instanceof NativeRequest) && !init.duplex
+        ? { ...init, duplex: "half" }
+        : init,
+    );
+  }
+};
+`;
+
+writeFileSync(`${server}/entry.mjs`, requestShim + withoutBrackets(wrapped));
 for (const file of ["worker.js", "worker.js.map", "README.md"]) {
   rmSync(`${server}/${file}`, { force: true });
 }

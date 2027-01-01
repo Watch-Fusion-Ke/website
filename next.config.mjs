@@ -19,6 +19,11 @@ const nextConfig = {
     return [{ source: "/list", destination: "/shop", permanent: true }];
   },
 
+  // Wix hosting answers any "...sitemap.xml" address itself, so the same list is also served here for search engines.
+  async rewrites() {
+    return [{ source: "/site-urls.xml", destination: "/sitemap.xml" }];
+  },
+
   // async redirects() {
   //   return [
   //     {

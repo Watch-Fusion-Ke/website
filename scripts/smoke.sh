@@ -28,7 +28,8 @@ check / 'KES '
 check /shop 'KES '
 check /deals 'KES '
 check '/shop?cat=gents-watches' 'KES '
-# A name search must show matching products and hide others (names as of Oct 2026).
-check '/shop?name=Naviforce' 'Naviforce' 'Poedagar'
+# A name search must show matching products and hide others (names as of Oct 2026). Only product name headings are
+# compared: the brand menu names every brand on every shop page.
+check '/shop?name=Naviforce' '<h3[^>]*>Naviforce' '<h3[^>]*>Poedagar'
 check /cart ''
 exit $fail

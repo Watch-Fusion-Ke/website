@@ -11,7 +11,8 @@ check() { # path, text the page must contain (may be empty), text it must not co
   status=$(curl -sS -m 90 -L -o "$body" -w '%{http_code}' "$base$path") || status=000
   if [ "$status" != 200 ]; then
     echo "FAIL $path: HTTP $status"; fail=1
-  elif grep -q 'digest' "$body"; then
+  # A failed page carries a numbered error digest. Healthy pages mention "digest" too, with no number.
+  elif grep -qE 'data-dgst="[0-9]|digest\\*":\\*"[0-9]' "$body"; then
     echo "FAIL $path: server error in page"; fail=1
   elif [ -n "$needle" ] && ! grep -q "$needle" "$body"; then
     echo "FAIL $path: page does not contain '$needle'"; fail=1

@@ -9,7 +9,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "build:wix": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir dist-wix/server && node scripts/wix-bundle.mjs"
+    "build:wix": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir dist-wix/server && node scripts/wix-bundle.mjs",
+    "build:wix:preview": "node scripts/wix-build.mjs preview",
+    "build:wix:live": "node scripts/wix-build.mjs production"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

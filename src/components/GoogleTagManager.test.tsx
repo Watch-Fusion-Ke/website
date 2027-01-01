@@ -21,21 +21,21 @@ describe("GoogleTagManager", () => {
     expect(gtmEnabled("development")).toBe(false);
   });
 
-  describe("reading VERCEL_ENV when no value is passed", () => {
+  describe("reading SITE_ENV when no value is passed", () => {
     afterEach(() => vi.unstubAllEnvs());
 
-    it("is on in a Vercel production deployment", () => {
-      vi.stubEnv("VERCEL_ENV", "production");
+    it("is on in a build made for the live site", () => {
+      vi.stubEnv("SITE_ENV", "production");
       expect(gtmEnabled()).toBe(true);
     });
 
-    it("is off on a Vercel preview", () => {
-      vi.stubEnv("VERCEL_ENV", "preview");
+    it("is off in a preview build", () => {
+      vi.stubEnv("SITE_ENV", "preview");
       expect(gtmEnabled()).toBe(false);
     });
 
-    it("is off outside Vercel, where VERCEL_ENV is not set", () => {
-      vi.stubEnv("VERCEL_ENV", undefined);
+    it("is off in any other build, where SITE_ENV is not set", () => {
+      vi.stubEnv("SITE_ENV", undefined);
       expect(gtmEnabled()).toBe(false);
     });
   });

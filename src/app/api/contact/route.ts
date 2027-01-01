@@ -58,5 +58,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please check the highlighted boxes." }, { status: 400 });
   }
   const result = await submitContact({ adminFetch }, input);
-  return NextResponse.json(withoutDetail(result.body, process.env.VERCEL_ENV === "production"), { status: result.status });
+  return NextResponse.json(withoutDetail(result.body, process.env.SITE_ENV === "production"), { status: result.status });
 }

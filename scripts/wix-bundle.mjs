@@ -10,6 +10,16 @@
 // to "_slug_" along with every reference to their files.
 import { cpSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { assertOnlyPublicValues } from "./wix-guard.mjs";
+
+// OpenNext writes what it finds in .env files into the server file. Nothing private may leave this machine that way,
+// and an earlier build must not be left behind to be released by mistake.
+try {
+  assertOnlyPublicValues(await import(new URL("../.open-next/cloudflare/next-env.mjs", import.meta.url)));
+} catch (error) {
+  rmSync("dist-wix", { recursive: true, force: true });
+  throw error;
+}
 
 const server = "dist-wix/server";
 const source = readFileSync(`${server}/worker.js`, "utf8");

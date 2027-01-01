@@ -16,14 +16,10 @@ export async function GET() {
       headers: {
         "Content-Type": "application/xml; charset=utf-8",
         "Cache-Control": "public, max-age=3600, s-maxage=3600, must-revalidate",
-        "Vercel-CDN-Cache-Control": "public, s-maxage=3600, must-revalidate",
       },
     });
   } catch {
     // Do not publish an empty/partial catalogue when Wix is unavailable.
-    return new Response(null, { status: 503, headers: {
-      "Cache-Control": "no-store",
-      "Vercel-CDN-Cache-Control": "no-store",
-    } });
+    return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

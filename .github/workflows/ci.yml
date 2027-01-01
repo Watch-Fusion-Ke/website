@@ -26,7 +26,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
-        env:
-          NEXT_PUBLIC_WIX_CLIENT_ID: ${{ vars.NEXT_PUBLIC_WIX_CLIENT_ID }}
-          FEATURED_PRODUCTS_CATEGORY_ID: ${{ vars.FEATURED_PRODUCTS_CATEGORY_ID }}
+      # The same build Wix hosting receives. It needs no secrets; the values it uses are public.
+      - run: npm run build:wix:preview

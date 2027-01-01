@@ -11,7 +11,9 @@
     "test": "vitest run --passWithNoTests",
     "build:wix": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir dist-wix/server && node scripts/wix-bundle.mjs",
     "build:wix:preview": "node scripts/wix-build.mjs preview",
-    "build:wix:live": "node scripts/wix-build.mjs production"
+    "build:wix:live": "node scripts/wix-build.mjs production",
+    "preview:wix": "npm run build:wix:preview && npx --yes --ignore-scripts @wix/cli@1.2.32 preview",
+    "release:wix": "npm run build:wix:live && npx --yes --ignore-scripts @wix/cli@1.2.32 release"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

@@ -1,0 +1,63 @@
+name: Release to Wix
+
+# Publishes main to the live shop. Docs:
+# https://dev.wix.com/docs/wix-cli/cli-for-headless/command-reference/project-commands/release
+# https://dev.wix.com/docs/wix-cli/cli/command-reference/global-commands/login
+#
+# Off until the repository variable WIX_AUTO_DEPLOY is "true". It can also be started by hand from the Actions tab.
+# The logs of a public repository are public, and Wix's own output can contain account details, so it is not printed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wix-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WIX_AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    environment: Production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          check-latest: true
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:wix:live
+
+      - name: Sign in to Wix
+        shell: bash
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: |
+          if [ -z "$WIX_API_KEY" ]; then echo "The WIX_API_KEY secret is not set."; exit 1; fi
+          if ! npx --yes --ignore-scripts @wix/cli@1.2.32 login --api-key "$WIX_API_KEY" > "$RUNNER_TEMP/wix.log" 2>&1; then
+            grep -viE 'wixsite|://|@' "$RUNNER_TEMP/wix.log" || true
+            exit 1
+          fi
+
+      # No --force: if the site was changed outside this repository, the release stops instead of overwriting it.
+      - name: Release
+        shell: bash
+        run: |
+          if ! npx --yes --ignore-scripts @wix/cli@1.2.32 release --comment "main ${GITHUB_SHA::7}" > "$RUNNER_TEMP/wix.log" 2>&1; then
+            grep -viE 'wixsite|://|@' "$RUNNER_TEMP/wix.log" || true
+            echo "The release failed. Run 'npm run release:wix' on your own computer to see the full message."
+            exit 1
+          fi
+          echo "Released."
+
+      - name: Check the live shop
+        run: bash scripts/smoke.sh https://www.watchfusionkenya.com

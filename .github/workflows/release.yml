@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           if ! .github/wix-cli/node_modules/.bin/wix release --comment "main ${GITHUB_SHA::7}" > /dev/null 2>&1; then
-            echo "The release failed. Run 'npm run release:wix' on your own computer to see why."
+            echo "The release failed. Release by hand from a clean copy of main to see why (it publishes if it succeeds)."
             exit 1
           fi
           echo "Released."

@@ -40,16 +40,17 @@ By hand, on a clean copy of the newest `main` (Node 24.22.1 or later):
 npm ci --ignore-scripts
 read -rs WIX_CLIENT_SECRET && export WIX_CLIENT_SECRET
 npm run release:wix
+unset WIX_CLIENT_SECRET
 bash scripts/smoke.sh https://www.watchfusionkenya.com --live
 ```
 
-The second line waits for you to paste the server key, without showing it or keeping it in the shell history. Without the key the build stops.
+The second line waits for you to paste the server key, without showing it or keeping it in the shell history. Without the key the build stops. Do not run `wix release` by itself: it publishes whatever was built last, which may be a preview.
 
 The release publishes the build and also saves a copy of the folder's files on Wix, leaving out hidden and git-ignored ones. If a Wix service changed the site's code, it asks before overwriting. It does not notice a release made from another computer or branch, so only one person or agent should release at a time.
 
-**After every release, add the login return addresses again.** A release resets them, and member login stops working until `/login/callback` and `/login` for www.watchfusionkenya.com are back in the Wix OAuth app (https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps). The `--live` check fails while they are missing.
+**After every release, check the login return addresses.** On 1 January 2027 a release cleared them from the Wix OAuth app. Add `/login/callback` and `/login` for www.watchfusionkenya.com back in that app (fields: https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps). Until then members sign in by an older method, which has not been tested on the live site. Whether a release also clears the allowed redirect domains, used by checkout and logout, is not known. The `--live` check warns when the login address is missing.
 
-Automatically: the "Release to Wix" workflow publishes every push to `main` once it is switched on. It does not add the login addresses, so its last step fails until you do. To switch it on:
+Automatically: the "Release to Wix" workflow publishes every push to `main` once it is switched on. It does not add the login addresses; it only warns when they are missing. To switch it on:
 
 1. Create an API key at https://manage.wix.com/account/api-keys.
 2. In GitHub, limit the `Production` environment to `main`, then add two secrets to it: `WIX_API_KEY` and `WIX_CLIENT_SECRET`.

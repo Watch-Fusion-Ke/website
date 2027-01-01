@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { releaseProblem } from "../../scripts/wix-release-check.mjs";
+import { copiedButUntracked, releaseProblem } from "../../scripts/wix-release-check.mjs";
 
 describe("the check before a release", () => {
   const ready = { changes: "", head: "abc", main: "abc" };
@@ -10,6 +10,10 @@ describe("the check before a release", () => {
 
   it("refuses a folder with changed or extra files, which Wix would keep a copy of", () => {
     expect(releaseProblem({ ...ready, changes: "?? notes.md" })).toMatch(/clean copy/);
+  });
+
+  it("counts files Wix would copy even when git is told to hide them, but not hidden ones", () => {
+    expect(copiedButUntracked(["notes/private.md", ".claude/a.json", "docs/.draft", ""])).toEqual(["notes/private.md"]);
   });
 
   it("refuses any commit that is not the newest main", () => {

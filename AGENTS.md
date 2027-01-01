@@ -113,4 +113,4 @@ When the category lookup fails, `ProductList` logs it and falls back to the id i
 
 `WIX_CLIENT_SECRET`: Wix gave previews this key but not the live site (1 January 2027). When it is set in the shell, the build writes it into the server file, which visitors cannot download. A live build refuses to run without it.
 
-A release resets the Wix OAuth app's redirect list, so add `/login/callback` and `/login` for the live domain again afterwards (https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps), or member login stops working.
+On 1 January 2027 a release cleared the Wix OAuth app's redirect list. Check it after each release and add `/login/callback` and `/login` for the live domain back (fields: https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps). Without them sign-in falls back to an older method. Never run `wix release` on its own: it publishes whatever was built last.

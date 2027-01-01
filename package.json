@@ -13,7 +13,7 @@
     "build:wix:preview": "node scripts/wix-build.mjs preview",
     "build:wix:live": "node scripts/wix-build.mjs production",
     "preview:wix": "npm run build:wix:preview && npx --yes --ignore-scripts @wix/cli@1.2.32 preview && node -e \"fs.rmSync('dist-wix',{recursive:true,force:true})\"",
-    "release:wix": "node scripts/wix-release-check.mjs && npm run build:wix:live && npx --yes --ignore-scripts @wix/cli@1.2.32 release"
+    "release:wix": "node scripts/wix-release-check.mjs && npm run build:wix:live && npx --yes --ignore-scripts @wix/cli@1.2.32 release && node -e \"fs.rmSync('dist-wix',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

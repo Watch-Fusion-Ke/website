@@ -104,3 +104,5 @@ When the category lookup fails, `ProductList` logs it and falls back to the id i
 ### Building for the Workers runtime
 
 `npm run build:wix` builds the site for the Cloudflare Workers runtime (the runtime Wix hosting uses) into `dist-wix/`. Vercel does not use it.
+
+Release from a folder whose `wix.config.json` names the store site, with `site.outputDirectory` set to the copied `dist-wix/client` and `dist-wix/server`. Build with `NEXT_PUBLIC_WIX_CLIENT_ID` and `WIX_CLIENT_SECRET` set in the shell: the store's Wix hosting gives the server no secret of its own. Never commit `dist-wix/`. A release resets the OAuth app's redirect list, so add `/login/callback` and `/login` for the live domain again afterwards (https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps).

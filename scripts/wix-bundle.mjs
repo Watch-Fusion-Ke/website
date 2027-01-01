@@ -90,7 +90,16 @@ globalThis.Request = class Request extends NativeRequest {
 };
 `;
 
-writeFileSync(`${server}/entry.mjs`, requestShim + withoutBrackets(wrapped));
+// A Wix site moved over from the Wix editor gives its server no WIX_CLIENT_SECRET, which the
+// delivery fee and the contact form need, and the key cannot be added to its settings. So it can
+// be given at build time. It goes into the server file only, which visitors cannot download.
+const serverSecret = process.env.WIX_CLIENT_SECRET;
+const secretShim = serverSecret
+  ? `process.env.WIX_CLIENT_SECRET ||= ${JSON.stringify(serverSecret)};\n`
+  : "";
+if (!serverSecret) console.warn("WIX_CLIENT_SECRET is not set: no delivery fee or contact form.");
+
+writeFileSync(`${server}/entry.mjs`, secretShim + requestShim + withoutBrackets(wrapped));
 for (const file of ["worker.js", "worker.js.map", "README.md"]) {
   rmSync(`${server}/${file}`, { force: true });
 }

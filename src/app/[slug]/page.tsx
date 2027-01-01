@@ -15,7 +15,7 @@ import { getProductRibbons, ribbonNames } from "@/lib/storeProducts";
 import { openingProductPrice } from "@/lib/productPrice";
 
 type Props = {
-    params: { slug: string };
+    params: Promise<{ slug: string }>;
 };
 
 // Product search metadata and link previews share src/lib/seo.ts: reviewed copy for the four November quick wins,
@@ -27,14 +27,14 @@ const findProduct = async (slug: string) => {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { slug } = params;
+    const { slug } = await params;
     const product = await findProduct(slug);
     if (!product) return { title: "Product Not Found" };
     return productMetadata(productSeoOf(product, slug));
 }
 
 const SinglePage = async ({ params }: Props) => {
-    const { slug } = params;
+    const { slug } = await params;
 
     const product = await findProduct(slug);
 

@@ -4,7 +4,7 @@
 
 Online shop for Watch Fusion Kenya, a gift-watch retailer in Nairobi. Most customer contact and ordering happens on WhatsApp, and the site supports that (`OrderOnWhatsApp`, `WhatsAppButton`, `whatsappOrder.ts`).
 
-Next.js 14.2.2 (App Router), React 18, TypeScript, Tailwind CSS 3, Zustand, GSAP. It is a headless Wix storefront: products, categories, cart, checkout and members live in the shop's Wix site (Catalog V3), and this repo is only the front end. Production is www.watchfusionkenya.com, served from Vercel.
+Next.js 15.5 (App Router), React 19, TypeScript, Tailwind CSS 3, Zustand, GSAP. It is a headless Wix storefront: products, categories, cart, checkout and members live in the shop's Wix site (Catalog V3), and this repo is only the front end. Production is www.watchfusionkenya.com, served from Vercel.
 
 The repo is `Watch-Fusion-Ke/website`. It was taken over from a previous developer, whose repo is kept as the `upstream` remote and is never pushed to.
 
@@ -101,6 +101,6 @@ This is third-party code taken over from another developer. Install with `npm ci
 
 When the category lookup fails, `ProductList` logs it and falls back to the id it was given; a failed product search shows "We could not load the products right now". The cart store logs and drops errors, so a broken Wix connection can look like a cart that does nothing. Check server and browser logs, not just the rendered page.
 
-### Next.js upgrade is pending
+### Building for the Workers runtime
 
-`npm audit` reports known vulnerabilities in Next.js 14.2.2 and its tree. Upgrading Next is its own change, not part of an unrelated fix.
+`npm run build:wix` builds the site for the Cloudflare Workers runtime (the runtime Wix hosting uses) into `dist-wix/`. Vercel does not use it.

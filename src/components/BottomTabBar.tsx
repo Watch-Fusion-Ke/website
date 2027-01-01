@@ -6,7 +6,7 @@ import { useCartStore } from "@/hooks/useCartStore";
 import { TABS, activeTab, type TabKey } from "@/lib/tabs";
 import { TabBagIcon, TabGentsIcon, TabHomeIcon, TabLadiesIcon } from "@/components/icons";
 
-const ICONS: Record<TabKey, (props: { className?: string }) => JSX.Element> = {
+const ICONS: Record<TabKey, (props: { className?: string }) => React.JSX.Element> = {
   home: TabHomeIcon,
   gents: TabGentsIcon,
   ladies: TabLadiesIcon,

@@ -142,7 +142,7 @@ describe("ProductImages with a video", () => {
     expect(tag).toContain('src="https://v/clip.mp4"');
     expect(tag).toContain('poster="https://still/clip.jpg"');
     expect(tag).toContain("muted");
-    expect(tag).toContain("playsinline");
+    expect(tag).toMatch(/playsinline/i);
     expect(tag).toContain('preload="none"');
     expect(tag).toContain("loop");
     expect(tag).toContain("controls");
@@ -220,7 +220,7 @@ describe("ZoomView with a video", () => {
     expect(tag).toContain('src="https://v/clip.mp4"');
     expect(tag).toContain("controls");
     expect(tag).toContain("muted");
-    expect(tag).toContain("playsinline");
+    expect(tag).toMatch(/playsinline/i);
   });
 
   it("names the view a video, and drops the zoom instructions and the zoom button, which belong to photos", () => {

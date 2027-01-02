@@ -62,6 +62,7 @@ const Navbar = () => {
             <span className='relative block h-12 aspect-[2209/823] overflow-hidden'>
               {/* Black lettering on the light page, white lettering on the black page. The slogan is cropped off, so the name is as large as the bar allows. */}
               <Image
+                fetchPriority="low"
                 src="/logo-on-light.png"
                 alt="Watch Fusion Kenya"
                 fill
@@ -71,6 +72,7 @@ const Navbar = () => {
                 className='object-cover object-top dark:hidden'
               />
               <Image
+                fetchPriority="low"
                 src="/logo.png"
                 alt=""
                 fill
@@ -111,6 +113,7 @@ const Navbar = () => {
           <Link href="/" aria-label="Watch Fusion Kenya, home" className="flex items-center flex-shrink-0">
             <span className='relative block h-16 aspect-[2209/823] overflow-hidden'>
               <Image
+                fetchPriority="low"
                 src="/logo-on-light.png"
                 alt="Watch Fusion Kenya"
                 fill
@@ -120,6 +123,7 @@ const Navbar = () => {
                 className='object-cover object-top dark:hidden'
               />
               <Image
+                fetchPriority="low"
                 src="/logo.png"
                 alt=""
                 fill

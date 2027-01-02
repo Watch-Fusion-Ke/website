@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { SCROLL_DELTA, nextHeaderState, type HeaderState } from "@/lib/headerScroll";
 
 // Follows the page's scroll for the sticky header. Reads happen at most once a frame, and nothing is redrawn unless the look changes.
-export const useHeaderScroll = (header: RefObject<HTMLElement>): HeaderState => {
+export const useHeaderScroll = (header: RefObject<HTMLElement | null>): HeaderState => {
   const [state, setState] = useState<HeaderState>({ elevated: false, searchHidden: false });
 
   useEffect(() => {

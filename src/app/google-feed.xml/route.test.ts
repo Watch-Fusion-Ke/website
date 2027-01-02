@@ -26,7 +26,6 @@ describe("public Merchant feed", () => {
     expect(response.headers.get("content-type")).toBe("application/xml; charset=utf-8");
     expect(response.headers.get("cache-control")).toContain("s-maxage=3600");
     expect(response.headers.get("cache-control")).toContain("must-revalidate");
-    expect(response.headers.get("vercel-cdn-cache-control")).toBe("public, s-maxage=3600, must-revalidate");
     expect(response.headers.get("cache-control")).not.toMatch(/stale-while-revalidate|stale-if-error/);
     expect(response.headers.has("set-cookie")).toBe(false);
     expect(revalidate).toBe(3600);
@@ -42,7 +41,6 @@ describe("public Merchant feed", () => {
     const response = await GET();
     expect(response.status).toBe(503);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(response.headers.get("vercel-cdn-cache-control")).toBe("no-store");
     expect(await response.text()).toBe("");
     state[failure] = false;
     expect((await GET()).status).toBe(200);

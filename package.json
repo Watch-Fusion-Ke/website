@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "build:wix": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir dist-wix/server && node scripts/wix-bundle.mjs",
+    "build:wix:preview": "node scripts/wix-build.mjs preview",
+    "build:wix:live": "node scripts/wix-build.mjs production",
+    "preview:wix": "npm run build:wix:preview && npx --yes --ignore-scripts @wix/cli@1.2.32 preview && node -e \"fs.rmSync('dist-wix',{recursive:true,force:true})\"",
+    "release:wix": "node scripts/wix-release-check.mjs && npm run build:wix:live && npx --yes --ignore-scripts @wix/cli@1.2.32 release && node -e \"fs.rmSync('dist-wix',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@gsap/react": "2.1.2",
@@ -23,23 +28,25 @@
     "isomorphic-dompurify": "^2.9.0",
     "js-cookie": "^3.0.5",
     "lucide-react": "1.0.0-rc.1",
-    "next": "14.2.2",
-    "react": "^18",
-    "react-confetti": "^6.1.0",
-    "react-dom": "^18",
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-confetti": "^6.4.0",
+    "react-dom": "^19.3.1",
     "timeago.js": "^4.0.2",
     "zustand": "^4.5.2"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^8",
-    "eslint-config-next": "14.2.2",
+    "eslint-config-next": "^15.5.31",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "^4.177.0"
   }
 }

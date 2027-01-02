@@ -4,8 +4,8 @@ import Script from "next/script";
 export const GTM_ID = "GTM-WKVRTH9Q";
 
 // Only the live site reports to Tag Manager, so preview and local visits never land in the shop's figures.
-export function gtmEnabled(vercelEnv: string | undefined = process.env.VERCEL_ENV): boolean {
-  return vercelEnv === "production";
+export function gtmEnabled(siteEnv: string | undefined = process.env.SITE_ENV): boolean {
+  return siteEnv === "production";
 }
 
 // Google's standard container snippet: it starts the data layer, records when the page began, then loads gtm.js.

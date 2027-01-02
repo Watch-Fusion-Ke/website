@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 
   let refreshToken: string | undefined;
   try {
-    refreshToken = JSON.parse(cookies().get("refreshToken")?.value || "{}")?.value;
+    refreshToken = JSON.parse((await cookies()).get("refreshToken")?.value || "{}")?.value;
   } catch {
     refreshToken = undefined;
   }

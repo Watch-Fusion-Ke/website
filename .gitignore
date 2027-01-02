@@ -43,3 +43,9 @@ next-env.d.ts
 
 # personal agent notes
 CLAUDE.local.md
+
+# Cloudflare/Wix build output
+.open-next/
+.wrangler/
+dist-wix/
+.wix/

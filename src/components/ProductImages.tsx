@@ -14,7 +14,7 @@ const arrow =
   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 transition-colors hover:border-brand-gold hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold";
 
 // Starts a video playing, silently, unless the shopper asked for less motion or less data. Otherwise it waits for a tap.
-const useVideoAutoplay = (video: React.RefObject<HTMLVideoElement>) => {
+const useVideoAutoplay = (video: React.RefObject<HTMLVideoElement | null>) => {
   useEffect(() => {
     const el = video.current;
     if (!el) return;

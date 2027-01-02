@@ -10,6 +10,22 @@
 // to "_slug_" along with every reference to their files.
 import { cpSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { assertOnlyPublicValues } from "./wix-guard.mjs";
+
+// Without SITE_ENV the shop would run with Tag Manager off and show shoppers the cause of errors.
+if (!["preview", "production"].includes(process.env.SITE_ENV)) {
+  rmSync("dist-wix", { recursive: true, force: true });
+  throw new Error("Use npm run build:wix:preview or npm run build:wix:live.");
+}
+
+// OpenNext writes what it finds in .env files into the server file. Nothing private may leave this machine that way,
+// and an earlier build must not be left behind to be released by mistake.
+try {
+  assertOnlyPublicValues(await import(new URL("../.open-next/cloudflare/next-env.mjs", import.meta.url)));
+} catch (error) {
+  rmSync("dist-wix", { recursive: true, force: true });
+  throw error;
+}
 
 const server = "dist-wix/server";
 const source = readFileSync(`${server}/worker.js`, "utf8");
@@ -25,11 +41,12 @@ if (/from\s*"cloudflare:/.test(entry)) {
 // Wix calls the handler without the execution context (and may leave out env),
 // so both get a stand-in.
 const exported = /worker_default as default/;
-if (!exported.test(entry)) {
+const exportBlock = /^export \{$/m;
+if (!exported.test(entry) || !exportBlock.test(entry)) {
   throw new Error("The server bundle no longer exports worker_default.");
 }
 const wrapped = entry.replace(exported, "wix_default as default").replace(
-  /^export \{$/m,
+  exportBlock,
   `var wix_context = {
   waitUntil(promise) {
     Promise.resolve(promise).catch((error) => console.error(error));
@@ -110,4 +127,15 @@ for (const file of built) {
   const name = file.slice(file.lastIndexOf("/") + 1);
   const safe = name.replace(routeFolder, "_$1_");
   if (safe !== name) renameSync(path, join(path, "..", safe));
+}
+
+// The server key must never reach a file that visitors download.
+if (serverSecret) {
+  const leaked = readdirSync("dist-wix/client", { recursive: true, withFileTypes: true }).some(
+    (file) => file.isFile() && readFileSync(join(file.parentPath, file.name)).includes(serverSecret),
+  );
+  if (leaked) {
+    rmSync("dist-wix", { recursive: true, force: true });
+    throw new Error("WIX_CLIENT_SECRET ended up in a file visitors can download. The build was removed.");
+  }
 }

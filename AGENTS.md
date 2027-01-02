@@ -4,7 +4,7 @@
 
 Online shop for Watch Fusion Kenya, a gift-watch retailer in Nairobi. Most customer contact and ordering happens on WhatsApp, and the site supports that (`OrderOnWhatsApp`, `WhatsAppButton`, `whatsappOrder.ts`).
 
-Next.js 15.5 (App Router), React 19, TypeScript, Tailwind CSS 3, Zustand, GSAP. It is a headless Wix storefront: products, categories, cart, checkout and members live in the shop's Wix site (Catalog V3), and this repo is only the front end. Production is www.watchfusionkenya.com, served from Vercel.
+Next.js 15.5 (App Router), React 19, TypeScript, Tailwind CSS 3, Zustand, GSAP. It is a headless Wix storefront: products, categories, cart, checkout and members live in the shop's Wix site (Catalog V3), and this repo is only the front end. Production is www.watchfusionkenya.com on Wix-managed hosting (Cloudflare Workers runtime, built with OpenNext). store.watchfusionkenya.com and the bare domain redirect to it.
 
 The repo is `Watch-Fusion-Ke/website`. It was taken over from a previous developer, whose repo is kept as the `upstream` remote and is never pushed to.
 
@@ -12,7 +12,9 @@ Treat anything that could give a shopper a bad experience (broken checkout, wron
 
 ## Commands
 
-- `npm test` (Vitest), `npm run lint`, `npm run typecheck`, `npm run build`. CI runs all four on every PR and on pushes to `main` and `develop`.
+- `npm test` (Vitest), `npm run lint`, `npm run typecheck`, `npm run build:wix:preview`. CI runs all four on every PR and on pushes to `main` and `develop`.
+- `npm run preview:wix` makes a preview on Wix. `npm run release:wix` publishes the live shop from a clean copy of the newest `main` (owner's or operator's step, never an agent's unless asked). Both need Node 24.22.1 or later.
+- `bash scripts/smoke.sh <address>` checks pages, delivery and the contact form. Add `--live` on the live shop to check Tag Manager and login too.
 
 ## Branch model & deploy
 
@@ -26,7 +28,9 @@ See `docs/branching.md`.
 The shop's GitHub account merges every PR. Agents never merge.
 
 - The preview uses the live store. An order placed on it is a real order.
-- `NEXT_PUBLIC_WIX_CLIENT_ID` and `WIX_CLIENT_SECRET` must exist in both Vercel Preview and Production. A green build does not prove the secret is set.
+- A live release needs `WIX_CLIENT_SECRET` in the shell or workflow. A green preview does not prove the live site has it.
+- The preview address contains a Wix account name. Never put it in a PR, issue, commit or workflow log.
+- `.github/workflows/release.yml` publishes `main` when the repository variable `WIX_AUTO_DEPLOY` is `true`.
 
 ## Architecture
 
@@ -44,13 +48,15 @@ The shop's GitHub account merges every PR. Agents never merge.
 
 ## Environment & Secrets
 
-Set in `.env.local` locally and in the Vercel project settings in production. Never commit values. Nothing is checked at boot. `NEXT_PUBLIC_WIX_CLIENT_ID` is read with a `!` assertion, so a missing value fails at request time. `WIX_CLIENT_SECRET` is checked by `adminConfigured()` in `src/lib/wixAdmin.ts`, which switches the features that need it off without an error.
+Set in `.env.local` locally. Hosted, the public values are written into the build by `scripts/wix-build.mjs`; for the secret see Building for the Workers runtime. Never commit values. Nothing is checked at boot. `NEXT_PUBLIC_WIX_CLIENT_ID` is read with a `!` assertion, so a missing value fails at request time. `WIX_CLIENT_SECRET` is checked by `adminConfigured()` in `src/lib/wixAdmin.ts`, which switches the features that need it off without an error.
 
 | Variable | Required | Used for | When missing |
 |---|---|---|---|
 | `NEXT_PUBLIC_WIX_CLIENT_ID` | yes | Wix OAuth client for visitor and member sessions (middleware, server, browser) | Wix auth fails with "Failed to fetch tokens from OAuth API: Bad Request, invalid_request". `next build` fails while prerendering `/`. |
-| `FEATURED_PRODUCTS_CATEGORY_ID` | no | Public Wix category ID for the homepage's Customer Favourites row, in the shop's manual order. Set it in Preview and Production to show the row. | The row is omitted. |
-| `WIX_CLIENT_SECRET` | yes, on Vercel (delivery fee and contact form) | Server-only secret of the project's Wix OAuth client, used with `NEXT_PUBLIC_WIX_CLIENT_ID` for the `client_credentials` grant, so the server can add the delivery fee as a custom cart item and send contact-form messages. Source: https://dev.wix.com/docs/go-headless/authentication/admin/make-admin-api-calls-with-client-credentials | No delivery fee is added to the cart, the delivery-fee endpoint answers 503, and the contact form reports itself unavailable. Never prefix with `NEXT_PUBLIC_`, never log it, never commit it. |
+| `FEATURED_PRODUCTS_CATEGORY_ID` | no | Public Wix category ID for the homepage's Customer Favourites row, in the shop's manual order. `scripts/wix-build.mjs` sets it for Wix builds. | The row is omitted. |
+| `SITE_ENV` | no | `production` or `preview`, set by `scripts/wix-build.mjs`. Production turns Google Tag Manager on and keeps error causes out of API answers; preview adds a no-index header. | Tag Manager is off and API answers include error causes. |
+| `WIX_API_KEY` | for auto-release | GitHub secret of the `Production` environment. Lets the release workflow sign in to Wix. | The release workflow stops at sign-in. |
+| `WIX_CLIENT_SECRET` | yes, for a live release (delivery fee and contact form) | Server-only secret of the project's Wix OAuth client, used with `NEXT_PUBLIC_WIX_CLIENT_ID` for the `client_credentials` grant, so the server can add the delivery fee as a custom cart item and send contact-form messages. Source: https://dev.wix.com/docs/go-headless/authentication/admin/make-admin-api-calls-with-client-credentials | A live build stops. Running without it, no delivery fee is added to the cart, the delivery-fee endpoint answers 503, and the contact form reports itself unavailable. Never prefix with `NEXT_PUBLIC_`, never log it, never commit it. |
 
 `NEXT_PUBLIC_*` values are inlined into the browser bundle by design. The Wix client ID is a public identifier, not a secret.
 
@@ -71,7 +77,7 @@ Set in `.env.local` locally and in the Vercel project settings in production. Ne
 
 - Prefer simple, reliable solutions over clever ones.
 - State assumptions instead of asking when a sensible default exists.
-- Never commit secrets or Wix keys. Environment values belong in Vercel.
+- Never commit secrets or Wix keys. Hosted secrets belong in GitHub secrets or the operator's shell.
 - Do not make design or visual changes that were not asked for. If a request implies one, say so in the PR.
 - Keep PR summaries short enough for a non-technical owner: what changed, what to look at on the preview, anything to check.
 - The repo is public. No personal names of the owner, staff or customers in code, commits, PRs or product text; say "the shop" or "the owner".
@@ -103,6 +109,8 @@ When the category lookup fails, `ProductList` logs it and falls back to the id i
 
 ### Building for the Workers runtime
 
-`npm run build:wix` builds the site for the Cloudflare Workers runtime (the runtime Wix hosting uses) into `dist-wix/`. Vercel does not use it.
+`npm run build:wix:preview` and `build:wix:live` build the site into `dist-wix/`, which `wix.config.json` points the Wix CLI at. Wix does not pass build settings to the running site, so they are inlined through `env` in `next.config.mjs`. OpenNext also writes anything in `.env` files into the server file: `scripts/wix-guard.mjs` stops the build if that would include more than public values. `scripts/wix-bundle.mjs` patches the bundle for Wix hosting. Never commit `dist-wix/`.
 
-Release from a folder whose `wix.config.json` names the store site, with `site.outputDirectory` set to the copied `dist-wix/client` and `dist-wix/server`. Build with `NEXT_PUBLIC_WIX_CLIENT_ID` and `WIX_CLIENT_SECRET` set in the shell: the store's Wix hosting gives the server no secret of its own. Never commit `dist-wix/`. A release resets the OAuth app's redirect list, so add `/login/callback` and `/login` for the live domain again afterwards (https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps).
+`WIX_CLIENT_SECRET`: Wix gave previews this key but not the live site (1 January 2027). When it is set in the shell, the build writes it into the server file, which visitors cannot download. A live build refuses to run without it.
+
+On 1 January 2027 a release cleared the Wix OAuth app's redirect list. Check it after each release and add `/login/callback` and `/login` for the live domain back (fields: https://dev.wix.com/docs/api-reference/business-management/headless/skills/manage-oauth-apps). Without them sign-in falls back to an older method. Never run `wix release` on its own: it publishes whatever was built last.

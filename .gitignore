@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.github/wix-cli/node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -28,9 +29,6 @@ yarn-error.log*
 # local env files
 .env*.local
 .env
-
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo

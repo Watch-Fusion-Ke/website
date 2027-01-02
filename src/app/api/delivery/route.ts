@@ -7,7 +7,7 @@ import { wixClientServer } from "@/lib/wixClientServer";
 export const dynamic = "force-dynamic";
 
 // On the live site a failure's cause stays in the server log. Elsewhere it is in the answer, so a test can see it.
-const isProduction = () => process.env.VERCEL_ENV === "production";
+const isProduction = () => process.env.SITE_ENV === "production";
 
 // The table changes rarely, so each server instance keeps it for a minute instead of asking Wix on every request.
 let cachedRates: { at: number; rates: Awaited<ReturnType<typeof loadRates>> } | null = null;

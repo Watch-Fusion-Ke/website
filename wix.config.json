@@ -1,0 +1,11 @@
+{
+  "projectType": "Site",
+  "appId": "0c95d7c1-5a1c-4e6b-98de-07e011f1b18f",
+  "siteId": "469ac00d-9631-4a9d-b69b-9b0c047b99cf",
+  "site": {
+    "outputDirectory": {
+      "client": "./dist-wix/client",
+      "server": "./dist-wix/server"
+    }
+  }
+}

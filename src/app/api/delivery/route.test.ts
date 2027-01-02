@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   configured: true,
+  fail: false,
   rows: [{ _id: "r1", title: "UNEP / GIGIRI", road: "Limuru Road", price: 450 }] as unknown[],
   cartId: "cart-1" as string | null,
   adminCalls: [] as { path: string; method: string }[],
@@ -11,6 +12,7 @@ vi.mock("@/lib/wixAdmin", () => ({
   adminConfigured: () => state.configured,
   adminFetch: async (path: string, init?: RequestInit) => {
     state.adminCalls.push({ path, method: init?.method ?? "GET" });
+    if (state.fail) return new Response("{}", { status: 500 });
     return new Response(JSON.stringify({ cart: { id: "cart-1", lineItems: [] } }), { status: 200 });
   },
 }));
@@ -32,6 +34,7 @@ const req = (method: string, body?: unknown, headers: Record<string, string> = {
 
 beforeEach(() => {
   state.configured = true;
+  state.fail = false;
   state.cartId = `cart-${Math.random()}`;
   state.adminCalls = [];
 });
@@ -54,6 +57,15 @@ describe("GET /api/delivery", () => {
 });
 
 describe("POST /api/delivery", () => {
+  it("keeps the cause of a failure out of the answer on the live site only", async () => {
+    state.fail = true;
+    vi.stubEnv("SITE_ENV", "production");
+    expect(await (await POST(req("POST", { areaId: "r1:1" }))).json()).not.toHaveProperty("detail");
+    vi.stubEnv("SITE_ENV", "preview");
+    expect(await (await POST(req("POST", { areaId: "r1:1" }))).json()).toHaveProperty("detail");
+    vi.unstubAllEnvs();
+  });
+
   it("adds the chosen area's fee to the cart", async () => {
     const res = await POST(req("POST", { areaId: "r1:1" }));
     expect(res.status).toBe(200);

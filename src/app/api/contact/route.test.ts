@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   configured: true,
+  fail: false,
   posts: [] as unknown[],
 }));
 
@@ -11,6 +12,7 @@ vi.mock("@/lib/wixAdmin", () => ({
     const method = init?.method ?? "GET";
     if (method === "POST") {
       state.posts.push(JSON.parse(String(init?.body)));
+      if (state.fail) return new Response("{}", { status: 500 });
       return new Response(JSON.stringify({ submission: { id: "s" } }), { status: 200 });
     }
     if (path.includes("formIds=")) {
@@ -63,6 +65,7 @@ describe("GET /api/contact", () => {
 describe("POST /api/contact", () => {
   beforeEach(() => {
     state.configured = true;
+    state.fail = false;
     state.posts = [];
   });
 
@@ -70,6 +73,16 @@ describe("POST /api/contact", () => {
     const res = await POST(req(body));
     expect(res.status).toBe(200);
     expect(state.posts).toHaveLength(1);
+  });
+
+  it("keeps the cause of a failure out of the answer on the live site only", async () => {
+    state.fail = true;
+    vi.stubEnv("SITE_ENV", "production");
+    expect(await (await POST(req(body))).json()).not.toHaveProperty("detail");
+    vi.stubEnv("SITE_ENV", "preview");
+    expect(await (await POST(req(body))).json()).toHaveProperty("detail");
+    vi.unstubAllEnvs();
+    state.fail = false;
   });
 
   it("refuses a request that comes from another website", async () => {
